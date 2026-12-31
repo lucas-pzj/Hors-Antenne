@@ -159,7 +159,7 @@ const familyCost=()=>pathData().children.length*95;
 const familyInfo=()=>[L.partner>=0?unionLabels[pathData().union?.stage||0]:'Célibataire',pathData().children.length+' enfant(s)'].join(' · ');
 function familyPage(){
  const d=pathData(),u=d.union;
- let html=sub('Les grandes décisions se prennent à deux. La confiance et le temps passé ensemble comptent.');
+ let html=menu('album','Album de famille','book','Lignée et souvenirs')+sub('Les grandes décisions se prennent à deux. La confiance et le temps passé ensemble comptent.');
  if(u){
   const who=people[u.i][0],months=L.m-u.start;
   html+='<div class="vBanner"><b>'+who+' · '+unionLabels[u.stage]+'</b><p>'+months+' mois ensemble · Confiance '+acquaintance(u.i).trust+'/100</p></div>';

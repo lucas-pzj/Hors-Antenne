@@ -200,8 +200,8 @@ function jobLock(i){
 }
 const workState=(i=L.job)=>pathData().work[i]??={months:0,xp:0,rank:0};
 const rankTitles=['Début','Confirmé','Senior','Référence'];
-const salary=(i=L.job)=>Math.round(jobs[i][1]*(1+(pathData().work[i]?.rank||0)*.18));
-const workLine=()=>jobs[L.job][0]+' · '+euro(salary())+' / mois';
+const salary=(i=L.job)=>i===0&&universe().retired?universe().pension:Math.round(jobs[i][1]*(1+(pathData().work[i]?.rank||0)*.18));
+const workLine=()=>(universe().retired?'Retraite':jobs[L.job][0])+' · '+euro(salary())+' / mois';
 function workMonth(){
  if(!L.job)return;
  const w=workState();
@@ -271,7 +271,7 @@ function businessMonth(){
 function projectNav(){
  if(L.closed)return '';
  const d=pathData(),active=visiblePaths().filter(i=>progressOf(i).choices.length>0),next=active.find(i=>progressOf(i).ready<=L.m);
- return '<div class="journeyNav">'+button('projects',I('flag',17)+' Projets'+(next!==undefined?'<i></i>':''),'projects')+button('messages',I('team',17)+' Messages'+(d.mail.length?'<strong>'+d.mail.length+'</strong>':''),'letters')+'</div>'
+ return '<div class="journeyNav">'+button('projects',I('flag',17)+' Projets'+(next!==undefined?'<i></i>':''),'projects')+button('messages',I('team',17)+' Messages'+(d.mail.length?'<strong>'+d.mail.length+'</strong>':''),'letters')+(!young()?button('press',I('screen',17)+' À la une'+(universe().crisis||universe().affair||universe().dispute?'<strong>!</strong>':''),'pressBtn'):button('album',I('book',17)+' Album','albumBtn'))+'</div>'
 }
 function projectClicks(a,i){
  switch(a){

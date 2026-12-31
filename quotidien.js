@@ -49,6 +49,7 @@ const sponsors=[
 function mediaPage(){
  const d=mediaState(),c=d.contract;
  let html='<div class="vBanner"><b>'+fr(L.fans)+' abonnés · '+networkStyles[d.style][0]+'</b><p>'+d.done+' campagnes livrées · '+euro(d.paid)+' encaissés</p></div>';
+ if(universe().agency)html+=sub('Commission sur les campagnes · '+agencies[universe().agency.index][1]+' %');
  if(c){
   const [name,,brief,goals]=sponsors[c.i];
   html+='<h3>'+name+' · '+euro(c.fee)+'</h3>'+sub(brief+' avant '+dateAt(c.until)+'. Dans Réseaux, utilise « Poster une vidéo » et « Faire un direct ».')+['Vidéos','Directs'].map((n,j)=>'<b>'+n+' · '+c.finished[j]+'/'+goals[j]+'</b>'+bar(c.finished[j]*100/goals[j],'rep')).join('')+menu('network','Créer du contenu','network','Revenir dans Réseaux')
@@ -63,14 +64,14 @@ function mediaPage(){
  if(d.log.length)html+='<h3>Dernières publications</h3>'+d.log.slice().reverse().map(e=>sub(dateAt(e.m)+' · '+e.title+' · '+sign(e.gain)+fr(e.gain)+' abonnés')).join('');
  popup('Ma chaîne',html,'network','network')
 }
-const brandFee=i=>Math.round(sponsors[i][4]*networkStyles[mediaState().style][3]*(1+skill(90)/250));
+const brandFee=i=>Math.round((universe().agency?.index===2?1.25:1)*sponsors[i][4]*networkStyles[mediaState().style][3]*(1+skill(90)/250));
 function mediaClick(a,i){
  const d=mediaState();
  if(a==='style'&&networkStyles[i]&&d.switched!==L.m&&d.style!==i){
   d.switched=L.m;d.style=i;record('Ma chaîne change de ton. Je mise sur « '+networkStyles[i][0]+' ».',[],'network')
  }
  if(a==='brand'&&sponsors[i]&&!d.contract&&d.last!==L.m&&L.fans>=sponsors[i][1]&&L.rep>=30){
-  d.contract={i,until:L.m+2,fee:brandFee(i),finished:[0,0]};
+  d.contract={i,agent:universe().agency?.index??null,until:L.m+2,fee:brandFee(i),finished:[0,0]};
   record('Je signe avec '+sponsors[i][0]+'. '+sponsors[i][2]+' avant '+dateAt(L.m+2)+'.',[],'money')
  }
  keep();draw();mediaPage()
@@ -90,8 +91,8 @@ function mediaProgress(task){
   const j=task.post;
   c.finished[j]=Math.min(goals[j],c.finished[j]+1);
   if(c.finished.every((n,i)=>n===goals[i])){
-   d.paid+=c.fee;d.done++;d.last=L.m;
-   record('Campagne livrée. '+name+' a réglé ma facture.',change({money:c.fee,rep:4}),'money');delete d.contract
+   const net=withCommission(c.fee,c.agent);d.paid+=net;d.done++;d.last=L.m;
+   record('Campagne livrée. '+name+' a réglé ma facture.'+(net!==c.fee?' Commission · '+euro(c.fee-net)+'.':''),change({money:net,rep:4}),'money');delete d.contract
   }
  }
 }

@@ -112,7 +112,7 @@ function showAptitude(){
 }
 function acquaintance(i){return dataD().friends[i]}
 function npcAge(i){return i<6?acquaintance(i).adultAge+Math.max(0,age()-18):i<8?age():age()+29}
-function eligible(i){return !young()&&Number.isInteger(i)&&i>=0&&i<8&&i!==4&&(i>=6||L.known)&&npcAge(i)>=18}
+function eligible(i){return !young()&&Number.isInteger(i)&&i>=0&&i<8&&i!==4&&!L.lineage?.some(v=>v.other===people[i][0]||v.name===people[i][0])&&(i>=6||L.known)&&npcAge(i)>=18}
 function remember(i,txt){
  const f=acquaintance(i);
  f.memories.push([L.m,txt]);

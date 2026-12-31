@@ -43,13 +43,17 @@ function start(role,show,name,bias,prev=null,seed=Math.floor(Math.random()*65535
  g.p+=perk[2]+Math.min(8,Math.floor(base/12000));g.t+=perk[3];g.m+=perk[5]||0;bonds(g,perk[4]);
  return g;
 }
-function script(g){if(g.show>=4)return worldScript(g);return [candidate,guest,producer][g.role](g).filter(Boolean)}
+function script(g){
+ const base=g.show>=4?worldScript(g):[candidate,guest,producer][g.role](g).filter(Boolean);
+ return g.arc?extendedSeason(g,base):base
+}
 function step(g){return script(g)[g.log.length]}
 function choose(g,index){
  if(g.stage!=='scene')return false;
  const s=step(g),o=s?.choices[index];if(!o||o.m+g.m<0)return false;
  const before={p:g.p,t:g.t,m:g.m,links:g.links.slice()};
  if(o.tag)g.flags[o.tag]=true;
+ if(g.arc)arcChoice(g,o);
  g.p=clamp(g.p+o.p-(g.role===2&&g.log.length?3:0));g.t=clamp(g.t+o.t);g.m+=o.m;bonds(g,o.bonds);
  const views=(g.seed+g.log.length*31)%89;
  const gain=Math.max(-g.follow,Math.round((70+views+g.p*3+o.p*58)*(g.role===2?0.25:g.role===1?3:2)));

@@ -20,12 +20,16 @@ function record(txt,changes=[],mark=''){
  L.history.push({m:L.m,txt,changes,mark});
 }
 function keep(){
- if(!young())checkUnion();
+ if(!young()&&!L.closed){
+  checkUnion();
+  const u=universe();
+  if(u.affair&&u.affair.partner!==L.partner)delete u.affair
+ }
  if(!L.closed&&pathData().sent===undefined)sendMail();
  L.modified=Date.now();lives=[L,...lives.filter(x=>x.id!==L.id)];storeData("lives",lives);
 }
 function resume(v){
- L=v;identity(v);restorePostTitle();
+ L=v;identity(v);restorePostTitle();inheritDue();
  if(L.turn?.edition&&byEdition.has(L.turn.edition))L.turn.show=byEdition.get(L.turn.edition);
  if(L.turn) L.turn.follow=L.fans;
 }
@@ -72,19 +76,20 @@ function doAction(a){
  const extra=(a.fn?.()||'')+(a.tag!==undefined?' '+learnFriend(a.tag,a):'');
  record(activityText(a)+(extra?' '+extra:''),d);
  if(a.post!==undefined)mediaProgress(a);
+ if(!young())afterSocial(a);
  milestones();keep()
 }
 function applyPending(){
  const fallout=L.due.filter(s=>s.at<=L.m);L.due=L.due.filter(s=>s.at>L.m);
  for(let f of fallout)record(f.txt,change(f.e),'book')
 }
-function monthly(inShow=false){
- if(young())return;
+function monthly(inShow=false,skip=false){
+ if(young()||L.closed)return;
  L.m++;L.used=[];
- const j=jobs[L.job],rent=houses[L.home][1],pay=salary()-rent-familyCost();
+ const j=jobs[L.job],rent=rentDue(),pay=salary()-rent-familyCost();
  const loss=L.fans>2500?Math.floor(L.fans*.006):0;
  let low=L.money+pay<0;
- const diff=change({money:pay,power:24+Math.round(skill(1)/5)-j[2],joy:low?-6:L.home-1,fans:inShow?0:-loss});
+ const diff=change({money:pay,power:24+Math.round(skill(1)/5)-j[2],joy:low?-6:equipped(1)!==undefined?0:L.home-1,fans:inShow?0:-loss});
 
  let title=L.m%12===0?"Aujourd’hui, j’ai "+age()+" ans ! ":"";
  let spend=pay>=0?"Il me reste "+euro(pay)+" après mes dépenses du mois.":"J’ai dépensé "+euro(-pay)+" de plus que mes revenus.";
@@ -92,7 +97,8 @@ function monthly(inShow=false){
  if(L.m%12===0){record("Pour mon anniversaire, mes proches ont fait une cagnotte.",change({money:100,joy:5}));}
  applyPending();pathMonth();entourageMonth();householdMonth();workMonth();businessMonth();mediaProgress({});
  lifestyle(inShow);socialMonth();studioPay();
- if(!inShow){
+ inheritDue();assetMonth();circleMonth();oldAge();finalizeLife();
+ if(!inShow&&!skip&&!L.closed){
   if(L.m%5===0&&L.seasons.length){const last=L.seasons.at(-1);record("Une ancienne séquence de "+last.name+" tourne à nouveau.",change({fans:last.win?540:110,rep:last.win?3:1}))}
   drawEvent();
  }
@@ -107,13 +113,13 @@ function relationship(i){
  act("Vider mon sac","J’ai dit ses quatre vérités à "+n+". Ça fait du bien sur le moment.",{[k]:-17,joy:3,charm:2})];
  if(eligible(i)){
   if(lover)arr.push(act("Rompre","J’ai mis fin à mon histoire avec "+n+".",{[k]:-25,joy:-6},1,()=>{L.partner=-1}));
-  else if(L.partner===-1){
+  else if(L.partner===-1&&!inCouple(i)&&L.lineage?.at(-1)?.other!==n){
    const f=acquaintance(i);
    const yes=f.trust>=40&&r>=52&&(r*2+L.charm+meanGroup(5)+f.attraction+skill(61)+f.scores[61]>=352||r>=80);
    arr.push(act("Proposer un rendez-vous amoureux",yes?n+" a accepté. On a décidé de se mettre ensemble !":n+" préfère qu’on reste amis.",{[k]:yes?8:-6,joy:yes?14:-5},1,()=>{if(yes)L.partner=i}))
   }
  }
- return arr.map(a=>{let fn=a.fn;a.fn=()=>{fn?.();if(L.partner===i)L.dates=[L.m]};a.tag=i;return a}).concat(helpFriend(i))
+ return arr.map(a=>{let fn=a.fn;a.fn=()=>{fn?.();if(L.partner===i)L.dates=[L.m]};a.tag=i;return a}).concat(helpFriend(i),peerActions(i))
 }
 function activities(){
  return [
@@ -124,7 +130,7 @@ function activities(){
  act("Aider une association","Une journée à distribuer des repas. J’ai promis de revenir.",{power:-12,rep:7,joy:6}),
  act("Organiser une soirée","J’ai réuni toute la bande. Sam a fait le DJ avec son portable à 3 %.",{money:-120,power:-15,joy:15,'@7':9,'@6':9,charm:4})]
 }
-function partnerFee(){return Math.round((100+L.fans*.022)*(.65+skill(90)/200+meanGroup(9)/500)*networkStyles[mediaState().style][3])}
+function partnerFee(){return Math.round((1+itemBonus(3)/100)*(100+L.fans*.022)*(.65+skill(90)/200+meanGroup(9)/500)*networkStyles[mediaState().style][3])}
 function socialActions(){
  const base=Math.round(reachMultiplier()*(50+L.charm*2+L.fans*.018/(1+L.fans/150000)+L.rep)*(.65+meanGroup(8)/125)),sponsor=L.fans>=1000,fee=partnerFee();
  return [
@@ -219,10 +225,11 @@ function startTV(fee=0){
  let t=start(role,show,L.name,bias,{season:L.tvCount,follow:L.fans,bank:L.bank});
  t.p=clamp(t.p+Math.round((L.charm-50)/6+(showAptitude()-45)/4));t.t=clamp(t.t+Math.round((L.rep+L.power+L.joy-180)/8+(skill(78)-50-dataD().stress)/10));
  t.links=t.links.map((n,i)=>clamp(L.contacts[i]+n-50));L.contacts.splice(0,6,...t.links);L.known=true;
+ if(!universe().brief)newSeries(t);
  t.contractFee=fee;L.turn=t;L.tvCount=t.season;record("Je rejoins "+formats[show].name+" en tant que "+roles[role][0].toLowerCase()+".",change({power:-6}),'clap');keep()
 }
 function tvChoice(i){
- let g=L.turn;if(!choose(g,i))return;
+ let g=L.turn;if(!g||!choose(g,i))return;
  let line=g.log.at(-1),delta=change({fans:line.gain,power:-5,joy:g.p>=line.before.p?2:-2});
  g.links.forEach((v,i)=>bondShift(i,v-L.contacts[i]));L.contacts.splice(0,6,...g.links);
  delta.push(...grow(70+(g.log.length-1)%10,2));
@@ -234,9 +241,15 @@ function advanceTV(){
  if(g.ending){
   let e=g.ending,x=formats[g.show];L.bank=g.bank;
   if(g.contractFee){e.pay+=g.contractFee;L.bank+=g.contractFee;e.detail+=' Forfait de présence inclus · '+g.contractFee+' €.'}
+  const prize=arcPayout(g);
+  if(prize)e.detail+=' Défi de saison · '+euro(prize)+'.';
+  const gross=e.pay+prize;
+  e.pay=withCommission(gross);L.bank+=prize-(gross-e.pay);
+  if(gross!==e.pay)e.detail+=' Commission d’agence · '+euro(gross-e.pay)+'.';
+  headline(x.name+' · '+e.heading);
   L.seasons.push({name:x.name,region:regionText(x),role:g.role,m:L.m,episodes:archiveSeason(g),...e});
   record(e.heading+" — "+e.detail,change({money:e.pay,rep:e.win?10:-3,joy:e.win?15:-6,charm:3}),e.win?'crown':'clap');L.turn=null;
   schedule(1,"Les rediffusions de "+x.name+" m’ont ramené du monde.",{fans:e.win?800:180});
  }
- milestones();keep();return g.ending
+ milestones();finalizeLife();keep();return g.ending
 }

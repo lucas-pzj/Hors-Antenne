@@ -93,5 +93,5 @@ function episodeHistory(s){
 function castingBoost(){
  const genre=formats[show].genre;
  const specialist=({music:13,mask:14,doc:20,profile:15,fight:12,sport:12,cook:18,business:11,fashion:19,talent:14})[genre];
- return Math.min(20,pathBonus(8)+pathBonus([14,16,17][role])+pathBonus(specialist)+(L.seasons.some(s=>s.win&&s.role===role)?3:0))
+ return (universe().agency?.index===0?12:0)+itemBonus(2)+Math.min(20,pathBonus(8)+pathBonus([14,16,17][role])+pathBonus(specialist)+(L.seasons.some(s=>s.win&&s.role===role)?3:0))
 }

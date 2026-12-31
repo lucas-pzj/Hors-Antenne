@@ -67,18 +67,18 @@ function castingClick(a,i){
    return popup('Pas cette fois',sub(c.interview<reelScore?'Clara a aimé la vidéo. Elle attendait une réponse plus personnelle en entretien.':'Clara hésite sur la vidéo. Elle me propose de revenir avec un extrait qui montre mon point fort.')+action('shows','Essayer une autre émission','career'),'clap')
   }
   c.phase='negotiate';
-  c.fee=[180,350,500][role]+Math.round(coreValue('fame')*6);
+  c.fee=Math.round(([180,350,500][role]+Math.round(coreValue('fame')*6))*(universe().agency?.index===0?1.35:1));
   return popup('Négociation · 4/4',sub('La production retient ton profil. Le forfait de présence est versé au bilan, en plus de tes gains éventuels. Tu le perds si tu abandonnes.')+
    menu('negotiate-0','Accepter '+euro(c.fee),'check','Montant garanti en terminant le tournage')+
    menu('negotiate-1','Demander le double','money','Négociation · Risque de perdre la prime')+
-   menu('negotiate-2','Confier la discussion à un agent','team','Forfait majoré de 25 %, puis 15 % de commission'),'clap')
+   (universe().agency?sub('Ta propre agence prélèvera '+agencies[universe().agency.index][1]+' % du total à la fin de la saison.'):menu('negotiate-2','Confier la discussion à un agent','team','Forfait majoré de 25 %, puis 15 % de commission')),'clap')
  }
  if(a==='negotiate'&&[0,1,2].includes(i)){
   const success=skill(90)+meanGroup(9)/2>=rollIdentity(L.id+'fee'+key+':'+L.m)(100)+20;
   c.fee=i===0?c.fee:i===1?(success?c.fee*2:0):Math.round(c.fee*1.25*.85);
   c.phase='start';
   return popup('Ton contrat','<h3>'+esc(x.name)+'</h3>'+sub(roles[role][0]+' · '+tuning[role][bias][0])+
-   '<div class="payout">'+I('money',26)+' Forfait net · '+euro(c.fee)+'</div>'+(!c.fee?sub("La prod refuse la surenchère. Tu peux participer sans forfait ou décliner."):'')+
+   '<div class="payout">'+I('money',26)+' Forfait de présence · '+euro(c.fee)+'</div>'+(!c.fee?sub("La prod refuse la surenchère. Tu peux participer sans forfait ou décliner."):'')+
    action('start','Signer et commencer','play')+button('close','Décliner','secondary'),'clap')
  }
  if(a==='start'){

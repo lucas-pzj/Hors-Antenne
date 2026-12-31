@@ -33,6 +33,8 @@ function tests(){
   }
   if(j===1||j===73)assert.equal(L.used.length,0);
   if(j===72){
+   // Isoler le plafond mensuel de la maîtrise maximale, qui dépend des aptitudes héritées.
+   dataD().skills[11]=40;dataD().skills[12]=40;
    for(let n=0;n<4;n++)tap('train',11);
    tap('train',12);assert.equal(dataD().training[11],3);assert.equal(dataD().training[12],1);
   }

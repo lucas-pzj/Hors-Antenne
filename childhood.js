@@ -71,7 +71,7 @@ function childPortrait(v,cls=''){
  return n>=18?face(v.face,cls):'<span aria-hidden="true" class="face kid '+cls+' '+(n<3?'infant':'')+'">'+(n<3?'':n<11?'🧒':'🧑')+'</span>'
 }
 function kidPanel(){
- if(!age())return '<section class="poster"><div class="art birth"></div><div class="posterText"><div><h2>Mon premier souvenir</h2><p>Le caméscope tourne déjà.</p></div>'+action("year","Jouer","play")+'</div></section>';
+ if(!age())return journalLink("year","Mon premier souvenir");
  return '<section class="notice"><b class="rubric">'+phase(age())+' · '+L.used.length+' / 2 activités</b><h2>'+yearStory()[0]+'</h2>'+sub(yearStory()[1])+action("year","Faire mon choix","event")+'</section>'
 }
 function yearPopup(){

@@ -4,16 +4,12 @@ Object.assign(iconPaths,{
  edit:'<path d="m3 21 5-1 13-13-4-4L4 16ZM14 6l4 4"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5M17 3v5M3 11h18M7 15h2m4 0h3"/>',
  money:'<g transform="rotate(-9 12 12)"><path d="M2 5h20v15H2z" fill="#6cce90"/><rect x="1" y="3" width="21" height="14" rx="2" fill="#90ec9f"/><circle cx="11.5" cy="10" r="3.5" fill="#fff5a8"/><path d="M4 10h.3M19 10h.3"/></g>',
- joy:'<path fill="#ff547b" d="M12 21S1.6 14.5 1.6 8.6C1.6 2.8 9 1 12 6.4 15 1 22.4 2.8 22.4 8.6 22.4 14.5 12 21 12 21Z"/><path d="m6 7 1-1" stroke="white"/>',
- power:'<path d="M13.5 1 3 14h7l-1 9L21 9h-8Z" fill="#ffcf31"/>',
- charm:'<path fill="#af85ff" d="M10 3Q10 11 2 13Q10 14 10 22Q12 14 19 13Q12 11 10 3Z"/><path d="M19 2v6m-3-3h6"/>',
- rep:'<path d="m12 1 3.3 7 7.7.9-5.7 5.3 1.6 7.6-6.9-3.7-6.9 3.7 1.6-7.6L1 8.9 8.7 8Z" fill="#49d6e7"/>',
- fans:'<circle cx="16" cy="8" r="3.5" fill="#ffc88e"/><path d="M11 19q0-7 5-7 6 0 6 7Z" fill="#ffbf3b"/><circle cx="8" cy="7" r="4.3" fill="#ffc88e"/><path d="M1 21q0-9 7-9 7 0 7 9Z" fill="#6ccaff"/>',
- career:'<path d="M3 9h18v12H3Z" fill="#7296ea"/><path d="M3 9h18v4H3ZM3 9 2 5 20 1l1 4Z" fill="#243551"/><path d="M6 6.2 8 7m3-2 2 1m3-2 2 1M6 10l2 2m4-2 2 2m4-2 2 2" stroke="white" stroke-width="1.5"/><path d="M7 17h10" stroke="white"/>',
- relation:'<path d="M1 20q0-7 6-7 5 0 6 7Z" fill="#47dbc6"/><circle cx="7" cy="9" r="4" fill="#ffca92"/><path d="M11 21q0-8 6-8 6 0 6 8Z" fill="#ff6d9a"/><circle cx="17" cy="9" r="4" fill="#ffb57d"/><path d="M12 8C1 1 11 0 12 3 14-1 22 2 12 8Z" fill="#ff487b" stroke-width="1.3"/>',
- network:'<g transform="rotate(-9 12 12)"><rect x="4" y="2" width="14" height="20" rx="2.5" fill="#b798ff"/><path d="M7 5h8v12H7Z" fill="#defaff" stroke-width="1.3"/><path d="M10 19.5h2"/></g><path d="M11 5q0-2 2-2h8q2 0 2 2v6q0 2-2 2h-4l-3 3v-3h-1q-2 0-2-2Z" fill="#ff5689" stroke-width="1.5"/><path d="M17 11C10 6 16 5 17 7 19 4 24 6 17 11Z" fill="white" stroke="none"/>',
- hobby:'<path fill="#ffbd36" d="m3 21 5-15 10 9Z"/><path d="M6 12 12 17M4 17l3 3" stroke="#f65a74"/><path d="M12 7q4-6-1-5M16 9l5-5m-3 8q5-2 4 2M4 5 3 4m15 15 1 1"/><circle cx="17" cy="3" r="1" fill="#fc507a"/>',
- journal:'<g transform="rotate(-8,12,12)"><rect x="4" y="2" width="16.5" height="20" rx="2" fill="#ff6387"/><path d="M8 2v20M2 6h4m-4 5h4m-4 5h4"/><path d="M11 7h6v5h-6Z" fill="white" stroke-width="1.3"/></g>',
+ arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+ career:iconPaths.clap,
+ relation:'<path d="M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M1 21a7 7 0 0 1 14 0M16 5q6 3 0 7m2 3q4 1 4 6"/>',
+ network:'<path d="M8 9h8m-8 4h5M5 3h14q3 0 3 3v9q0 3-3 3h-8l-6 4v-4q-3 0-3-3V6q0-3 3-3Z"/>',
+ hobby:iconPaths.star,
+ journal:'<circle cx="12" cy="12" r="9.3"/><path d="M12 6v6l4 2"/>',
  cake:'<path d="M2 11h20v10H2zM6 6v5m6-5v5m6-5v5M3 16h18"/>',
  event:'<path d="M20 5H4v13h5v4l5-4h6Z"/><path d="M8 11h8"/>'
 });
@@ -35,9 +31,17 @@ function exitPop(){if(modal.open)modal.close();document.body.classList.remove('l
 modal.addEventListener('close',()=>{if(!modal.open)document.body.classList.remove('locked')});
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)exitPop()}});
 function profile(){
- return '<aside class="profile card"><div class="person"><div class="burst">'+childPortrait(L,'hero')+'</div>'+round("edit","edit","Modifier mon profil")+'<div class="who"><h2>'+esc(L.name)+'<span> · '+yearsText(age())+'</span></h2><p>'+flags(L.cc)+' '+esc(L.city)+'</p></div></div>'+
- '<div class="counts">'+button(young()?'pocket':'money',I("money",27)+'<span><small>'+(young()?'Tirelire':'Solde')+'</small><b>'+euro(L.money)+'</b></span>')+(young()?button('growth',I('cake',26)+'<span><small>Étape</small><b>'+phase(age())+'</b></span>'):button('network',I("fans",27)+'<span><small>Abonnés</small><b>'+fr(L.fans)+'</b></span>'))+'</div>'+
- '<div class="meters">'+Object.entries(lifeStats).map(([k,t])=>'<div class="meter">'+I(k,21)+'<b>'+t+'</b><strong>'+L[k]+' %</strong>'+bar(L[k],k)+'</div>').join('')+'</div></aside>'
+ const child=young(),ageLine=age()?age()===1?', 1 an':', '+age()+' ans':'';
+ const details=child?(age()?phase(age()):'Naissance'):fr(L.fans)+' abonné'+(L.fans===1?'':'s');
+ return '<div class="profile">'+button('edit',childPortrait(L,'hero')+'<span class="pencil">'+I("edit",11)+'</span>','profilePic','aria-label="Modifier mon profil"')+
+ '<div class="who"><h2>'+esc(L.name)+ageLine+'</h2>'+button(child?'growth':'network',esc(L.city)+' · '+details,'profileInfo')+'</div>'+
+ button(child?'pocket':'money',euro(L.money),'wallet','aria-label="'+(child?'Tirelire':'Solde')+' '+euro(L.money)+'"')+'</div>'
+}
+function gauges(){
+ return '<section class="meters" aria-label="Mes statistiques">'+Object.entries(lifeStats).map(([k,t])=>'<div class="meter"><b>'+t+'</b><strong>'+L[k]+' %</strong>'+bar(L[k],k)+'</div>').join('')+'</section>'
+}
+function journalLink(key,title){
+ return button(key,'<span>'+title+'</span>'+I("arrow",19),"journalLink")
 }
 function promptBox(){
  const t=L.turn;
@@ -46,12 +50,12 @@ function promptBox(){
  if(t)return '<section class="notice current"><b class="rubric">TOURNAGE · '+roles[t.role][0]+'</b><h2>'+esc(formats[t.show].name)+'</h2>'+sub((t.stage==='reply'?'Après ta décision':'Scène '+(t.log.length+1)+' sur '+script(t).length)+' · '+esc(regionText(formats[t.show])))+action('scene','Reprendre le tournage','career')+'</section>';
  if(L.inbox!=null)return '<section class="notice"><b class="rubric">ÉVÉNEMENT</b><h2>'+esc(currentEvent()[0])+'</h2>'+sub(esc(currentEvent()[1]))+action("event","Faire mon choix","event")+'</section>';
  if(L.m&&!(L.birthYear&&age()===18&&L.m===216&&!L.seasons.length)||L.seasons.length)return '<section class="notice smallNotice"><div><h2>'+(L.seasons.length?'À toi de jouer':'Castings ouverts')+'</h2><p>'+L.used.length+' / 3 activités ce mois-ci</p></div>'+action("roles","Choisir un casting","career")+'</section>';
- return '<section class="poster"><div class="art"><span>'+I("star",16)+' Opportunité</span></div><div class="posterText"><div><h2>Mon premier casting</h2><p>Les inscriptions sont ouvertes !</p></div>'+action("roles","Voir les castings","career")+'</div></section>'
+ return journalLink('roles','Découvrir les castings')
 }
 function journal(){
  let html='',last=-1;
  if(L.birthYear&&L.history.length<=36)html='<div class="entry"><h3>Ma naissance</h3><p>Je m’appelle <b>'+esc(L.name)+'</b>. Je viens de naître à <b>'+esc(L.city)+'</b>.</p><p>Papa a filmé mes premières minutes. Enfin… surtout ses chaussures. Maman a dû retourner la caméra.</p></div>';
- else if(L.history.length<=36)html='<div class="entry"><h3>'+L.startAge+' ans</h3><p>Je m’appelle <b>'+esc(L.name)+'</b> et je vis à <b>'+esc(L.city)+'</b>. Entre deux services au resto, je poste des vidéos avec mes potes.</p><p>Hier, une de mes vidéos a dépassé les <b>10 000 vues</b>. Ce matin, j’ai reçu un message d’une boîte de prod.</p></div>';
+ else if(L.history.length<=36)html='<div class="entry"><h3>Mon premier casting</h3><p>Je m’appelle <b>'+esc(L.name)+'</b> et je vis à <b>'+esc(L.city)+'</b>. Entre deux services au resto, je poste des vidéos avec mes potes.</p><p>Hier, une de mes vidéos a dépassé les <b>10 000 vues</b>. Ce matin, j’ai reçu un message d’une boîte de prod.</p></div>';
  if(L.history.length){
   const log=L.history.slice(-36);
   if(log.length<L.history.length)html+=button('archive','Relire le début','return');
@@ -59,13 +63,13 @@ function journal(){
    html+='<p>'+(a.mark?I(a.mark,17):'')+esc(a.txt)+'</p>'+diff(a.changes)
   }html+='</div>'
  }
- return '<section class="journal card '+(L.history.length?'active':'')+'"><div class="journalHead">'+button("archive",I("journal",30)+'<h1>Ma vie</h1>','journalTitle')+button("calendar",I('calendar',19)+dateAt(L.m),"date")+'</div><div class="scroll" tabindex="0"><div class="timeline">'+html+'</div>'+promptBox()+'</div></section>'
+ return '<main class="journal"><div class="journalHead">'+button('calendar',dateAt(L.m),'date')+button('archive','Ma vie '+I('book',16),'journalTitle')+'</div><div class="scroll" tabindex="0" aria-label="Journal de vie"><div class="timeline">'+html+'</div>'+promptBox()+'</div></main>'
 }
 function draw(){
  document.documentElement.classList.toggle('big',big);
- app.innerHTML='<header><div class="top">'+button('lives',I('menu',23)+'<span>Mes vies</span>','manage','aria-label="Mes vies"')+logo()+'<div class="tools">'+round("audio",audio?"audio":"mute",audio?"Couper le son":"Activer le son")+round("guide","help","Comment jouer ?")+'</div></div></header>'+
- '<main class="board">'+profile()+journal()+'</main>'+
- '<footer><nav>'+(young()?[['learn',age()<3?'Éveil':'École'],['family','Proches'],['month','1 an'],['archive','Journal'],['fun','Loisirs']]:[['career','Carrière'],['relation','Relations'],['month',L.closed?'Nouvelle vie':L.turn?'Tournage':L.inbox!==null?'Décider':'1 mois'],['network','Réseaux'],['hobby','Activités']]).map(([k,t],i)=>button(k,I(young()?['book','relation','plus','journal','hobby'][i]:i===2?L.turn?'play':L.inbox!==null?'event':'plus':k,i===2?31:35)+'<span>'+t+'</span>',i===2?(L.closed||L.turn||L.inbox!==null?'month alt':'month'):'navItem')).join('')+'</nav></footer>';
+ app.innerHTML='<header><div class="top">'+round('lives','menu','Mes vies')+'<h1>Hors Antenne</h1><div class="tools">'+round("audio",audio?"audio":"mute",audio?"Couper le son":"Activer le son")+round("guide","help","Comment jouer ?")+'</div></div>'+
+ profile()+'</header>'+journal()+gauges()+
+ '<footer><nav>'+(young()?[['learn',age()<3?'Éveil':'École'],['family','Proches'],['month','1 an'],['archive','Journal'],['fun','Loisirs']]:[['career','Carrière'],['relation','Relations'],['month',L.closed?'Nouvelle vie':L.turn?'Tournage':L.inbox!==null?'Décider':'1 mois'],['network','Réseaux'],['hobby','Activités']]).map(([k,t],i)=>button(k,I(young()?['book','relation','plus','journal','hobby'][i]:i===2?L.turn?'play':L.inbox!==null?'event':'plus':k,i===2?20:22)+'<span>'+t+'</span>',i===2?(L.closed||L.turn||L.inbox!==null?'month alt':'month'):'navItem')).join('')+'</nav></footer>';
  const feed=$('.scroll');if(L.history.length){feed.scrollTop=feed.scrollHeight;requestAnimationFrame(()=>feed.scrollTop=feed.scrollHeight)}
 }
 function closeDraw(){exitPop();draw()}
@@ -131,7 +135,7 @@ function eventPopup(){
 function lifePicker(){
  popup("Mes vies",action("new","Nouvelle vie","plus")+sub("Sauvegarde automatique dans ce navigateur. Tu peux reprendre chacune de tes vies.")+
  lives.map((v,i)=>button("load-"+i,childPortrait(v)+'<span><b>'+esc(v.name)+(v.id===L.id?' · En cours':'')+'</b><small>'+dateAt(v.m,v)+' · '+yearsText(v.startAge+Math.floor(v.m/12))+(v.startAge+Math.floor(v.m/12)<18?'':' · '+fr(v.fans)+' abonnés')+(v.closed?' · Retraite':'')+'</small></span>','option')).join('')+
- (list.length?'<h3>Parties de la première version</h3>'+sub("Reprendre une ancienne partie crée une vie et conserve la sauvegarde d’origine.")+list.map((v,i)=>menu('old-'+i,esc(v.name)+' · '+esc(formats[v.show].name),'clap',roles[v.role][0]+' · Saison '+v.season+(v.ending?' · Terminée':''))).join(''):'')+(!L.closed&&!young()?menu('retire','Prendre ma retraite','flag','Terminer cette vie et garder mon journal'):'')+menu('guide','Règles et réglages','help'),"save")
+ (list.length?'<h3>Parties de la première version</h3>'+sub("Reprendre une ancienne partie crée une vie et conserve la sauvegarde d’origine.")+list.map((v,i)=>menu('old-'+i,esc(v.name)+' · '+esc(formats[v.show].name),'clap',roles[v.role][0]+' · Saison '+v.season+(v.ending?' · Terminée':''))).join(''):'')+(!L.closed&&!young()?menu('retire','Prendre ma retraite','flag','Terminer cette vie et garder mon journal'):'')+'<a class="galleryLink" href="portraits.html">'+I('team',22)+'Comparer les styles de personnages'+I('arrow',18)+'</a>'+menu('guide','Règles et réglages','help'),"save")
 }
 function editLife(edit){
  editing=edit;draft=edit?L.face:Math.floor(Math.random()*8);

@@ -4,7 +4,7 @@
 
 Un jeu narratif de télé-réalité en français. Incarne un candidat, un guest ou un producteur, puis retrouve tes proches entre les tournages. Tes choix influencent ta vie privée, tes finances et ta réputation.
 
-Les [quatre maquettes d’interface](styles.html) sont indépendantes du jeu et des sauvegardes.
+Le jeu utilise l’interface A, le journal épuré. [Comparer les quatre styles de personnages](https://lucas-pzj.github.io/Hors-Antenne/portraits.html) pour voir les portraits à différents âges sans changer de sauvegarde.
 
 ## Première partie
 

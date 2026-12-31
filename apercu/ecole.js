@@ -108,7 +108,7 @@ const Ecole=((base,events)=>{
     if(q.challenge&&!q.challenge.done&&q.challenge.level===level(s.m)&&slot(s.m)<=3&&q.challenge.j===j&&n===2){
       q.challenge.done=true;
       adjust(q,'standing',4);adjust(q,'confidence',3);q.trust[j]=clamp(q.trust[j]+7);
-      log(s,'Défi réussi','Je viens de '+challenge[j]+'. '+q.challenge.t+' me félicite pour ma préparation.');
+      log(s,'Défi réussi','Défi du jour · '+challenge[j]+'. '+q.challenge.t+' me félicite pour ma préparation.');
     }
     return true;
   }
@@ -171,7 +171,7 @@ const Ecole=((base,events)=>{
       77:c[65]===0?'Nos deux signatures sont encore visibles.':'Je retrouve ma question sur les fourmis.',
       84:c[82]===0?'Jade déchiffre les prix en attaché.':'Jade hésite encore à s’asseoir près de moi.',
       107:c[105]===0?'Depuis la vérification en cuisine, on nous fait confiance.':'Le rectificatif sur les frites est toujours punaisé à la porte.',
-      140:q.choiceOfClass?'Je suis dans la classe de '+q.choiceOfClass+'.':'On nous a séparés. Il va falloir prendre de nouvelles habitudes.',
+      140:q.choiceOfClass?q.choiceOfClass+' et moi, on est dans la même classe.':'On nous a séparés. Il va falloir prendre de nouvelles habitudes.',
       160:c[158]===0?'Nino a accepté de revenir au micro.':'Nino reste derrière la vitre du studio.',
       179:'Mon stage se passe '+(q.stage||'dans le quartier')+'.',
       183:c[178]===1?'Depuis la confiscation, je dois faire mes preuves.':'Les exercices avec Sacha ont porté leurs fruits.',
@@ -338,7 +338,7 @@ const Ecole=((base,events)=>{
         const together=clubs[q.club]?.[2]===p[5]||q.circles[p[5]]>=35;
         const body=v<25?'On s’évite depuis notre dernière embrouille.':v>=60?'On passe la journée ensemble. '+p[7]:together?'On se croise grâce à notre passion commune. '+p[6]:p[1]===13?'Malo enregistre un nouveau son sans moi.':p[0]+' a passé la journée avec une autre bande.';
         if(v>=60||together&&v>=25)link(s,i+8,1,body);
-        log(s,'Des nouvelles de '+p[0],body);
+        log(s,'Des nouvelles · '+p[0],body);
       }
       adjust(q,'stress',active(s)?-1:-8);
       s.values[0]=clamp(s.values[0]+(q.fitness>=55?1:0)-(q.stress>=72?2:0));

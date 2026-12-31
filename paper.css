@@ -21,7 +21,7 @@ header{padding-top:env(safe-area-inset-top);background:linear-gradient(180deg,#1
 .round,.profilePic{position:relative;width:42px;height:42px;border-radius:50%}
 .round svg{width:21px}
 .profile{padding:7px var(--pad) 19px;gap:12px}
-.face{display:block;aspect-ratio:1;width:52px;flex-shrink:0;border-radius:50%;background:url(img/avatars.webp) no-repeat;background-size:404% 404%}
+.face{display:block;aspect-ratio:1;width:52px;flex-shrink:0;border-radius:50%;background:url(img/adultes.webp) no-repeat;background-size:404% 404%}
 .profilePic,.hero{width:56px;height:56px;flex-shrink:0}
 .hero{border:2px solid white}
 .pencil{display:grid;place-items:center;position:absolute;right:-2px;bottom:-1px;width:19px;height:19px;border-radius:50%;background:white;color:var(--blue)}
@@ -197,8 +197,32 @@ input{margin-bottom:13px}
  .talk .face{width:43px}
 }
 .kid{background:#ffdf99;display:inline-grid;place-items:center;line-height:1;font-size:33px;flex-shrink:0}
-.kid.infant{background:url(img/birth.webp) center 46% / 293% auto no-repeat #ffdf99}
+.face.kid3d{background-image:url(img/enfance.webp)}
 .popTop{flex:none}.role .face{flex:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .childTie{display:grid;grid-template-columns:75px 1fr 30px;align-items:center;gap:12px;margin:12px 0}
 #bodyModal p>svg{display:inline;vertical-align:middle}
+.meters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 21px;padding-block:6px 12px}
+.sheetLink{grid-column:1/-1;color:var(--blue);font-size:.79rem;min-height:26px;justify-content:space-between}
+.meter{grid-template-columns:1fr auto;gap:3px 4px;line-height:1.15;text-align:left;min-width:0;font-size:.78rem}
+.meter .bar{grid-column:1/-1;height:6px}
+.meter strong{margin-right:0}
+.health{--fill:#11b07a}.mind{--fill:#4772ee}.fame{--fill:#ff9245}.beauty{--fill:#eb65ab}
+.traitgrid,.bondgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.domain,.bondgrid>div{border:var(--edge);padding:11px 9px;border-radius:12px;background:#f6f9ff;text-align:left;font-size:.87rem}
+.domain{display:grid;grid-template-columns:1fr auto;gap:7px}
+.domain span{overflow-wrap:anywhere}
+.domain b,.skill b,.bondgrid b,.gene b{color:#1648c4}
+.domain .bar{grid-column:1/-1;height:6px}
+.bondgrid>div b{float:right}
+.bondgrid .bar{margin-top:5px;height:7px}
+.skill{display:flex;width:100%;gap:15px;align-items:center;text-align:left;font-weight:bold;padding:11px 0;border-bottom:var(--edge);font-size:.94rem}
+.skill span{flex:1}
+.skill svg{color:#1648c4}
+.skill .bar{height:5px;margin-top:5px}
+.skill.fixed{padding-right:32px}
+.gene{display:grid;grid-template-columns:1fr repeat(3,auto);gap:10px;font-size:.88rem}
+.focusLabel{margin-top:14px}
+@media(min-width:700px){.meter{font-size:.87rem;grid-template-columns:6rem 2.5rem 1fr;gap:8px}.meter .bar{grid-column:auto;height:8px}.meters{gap:9px 36px}}
+@media(max-height:700px){.meters{gap:5px 16px;padding-block:2px 6px}.meter{font-size:.73rem}}
+@media(max-width:355px){.meter{font-size:.71rem}.meters{column-gap:13px}.domain{font-size:.79rem}}

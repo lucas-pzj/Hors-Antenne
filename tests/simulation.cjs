@@ -1,4 +1,4 @@
-const fs=require("fs"),vm=require("vm");let scriptTxt=['engine','catalog','world','directory','candidates','guests','producer','life','childhood'].map(name=>fs.readFileSync(name+".js","utf8")).join('\n');
+const fs=require("fs"),vm=require("vm");let scriptTxt=['engine','catalog','world','directory','candidates','guests','producer','life','childhood','traits','intime'].map(name=>fs.readFileSync(name+".js","utf8")).join('\n');
 vm.runInThisContext("const document={addEventListener(){}},readData=(key,b)=>b,storeData=()=>{};"+scriptTxt+`
 let tests=0,fans=0,passed=0;
 function sanity(){
@@ -16,7 +16,7 @@ for(let route=0;route<64;route++){
   }
   birthday((route>>(a%6))&1);resume(JSON.parse(JSON.stringify(L)));sanity()
  }
- if(young()||L.m!==216||L.money<455||L.fans<=0||L.job!==1||dateAt(L.m)!=='Janvier 2027')throw Error('adult transition '+L.money);
+ if(young()||L.m!==216||L.money<260||L.fans<=0||L.job!==1||dateAt(L.m)!=='Janvier 2027')throw Error('adult transition '+L.money);
  startTV();if(!L.turn)throw Error('first casting')
 }
 for(show=0;show<formats.length;show++)for(role=0;role<3;role++){

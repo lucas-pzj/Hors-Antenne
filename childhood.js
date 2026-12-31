@@ -37,10 +37,11 @@ function birthday(i){
  if(!young())return;
  const [,,...opts]=yearStory(),o=opts[i];if(!o)return;
  record(o[1],change(o[2]),'event');if(o[3])L.flags.push(o[3]);
- L.m+=12;L.used=[];let n=age();
- const gift=n>=15?60:n>=11?35:n>=6?15:0;
+ L.m+=12-L.m%12;L.used=[];let n=age();
+ const gift=Math.round((n>=15?60:n>=11?35:n>=6?15:0)*[.6,1,1.8][dataD().family]);
  const newStage={3:'Je rentre en maternelle et je rencontre Nina.',5:'Sam rejoint notre petite bande.',6:'Direction la grande école. Ma tirelire commence à se remplir.',11:'J’entre au collège.',15:'Premier jour au lycée.'};
  const delta=change({power:18,money:gift,joy:-2});
+ delta.push(...grow(10+(n%10),2),...grow(n>10?70+(n%10):50+(n%10),2));
  if(n<18)record(newStage[n]||('Je fête '+(n===1?'mon premier anniversaire':'mes '+n+' ans')+'.'),delta,'cake');
  else {
   L.job=1;L.home=0;
@@ -68,27 +69,50 @@ function kidTasks(tab){
 }
 function childPortrait(v,cls=''){
  const n=v.startAge+Math.floor(v.m/12);
- return n>=18?face(v.face,cls):'<span aria-hidden="true" class="face kid '+cls+' '+(n<3?'infant':'')+'">'+(n<3?'':n<11?'🧒':'🧑')+'</span>'
+ if(n>=18)return face(v.face,cls);
+ const idx=n<3?[0,1,2,1,0,2,3,3,0,0,2,1,0,0,0,0][v.face]:4+[0,1,2,3,4,5,6,7,8,9,10,11,8,9,8,4][v.face];
+ return face(idx,cls+' kid3d')
 }
 function kidPanel(){
- if(!age())return journalLink("year","Mon premier souvenir");
- return '<section class="notice"><b class="rubric">'+phase(age())+' · '+L.used.length+' / 2 activités</b><h2>'+yearStory()[0]+'</h2>'+sub(yearStory()[1])+action("year","Faire mon choix","event")+'</section>'
+ if(!age())return journalLink('year',L.m===0?'Mon premier souvenir · 1 an':'Mon premier anniversaire');
+ return '<section class="notice"><b class="rubric">'+phase(age())+' · '+L.used.length+' / 2 ce mois-ci</b><h2>'+yearStory()[0]+'</h2>'+sub(yearStory()[1])+action('year','Choix de fin d’année','event')+'</section>'
 }
 function yearPopup(){
  let [t,desc,...choices]=yearStory();
- popup(t,sub(yearsText(age())+' · '+phase(age()))+'<p>'+desc+'</p>'+choices.map(([label],i)=>menu('birthday-'+i,label)).join('')+sub('Ce choix termine l’année. Tu peux aussi fermer cette fenêtre et faire deux activités avant de grandir.'),'cake')
+ popup(t,sub(yearsText(age())+' · '+phase(age()))+'<p>'+desc+'</p>'+choices.map(([label],i)=>menu('birthday-'+i,label)).join('')+sub('Ce choix te fait avancer directement à ton prochain anniversaire. Ferme pour continuer mois par mois.'),'cake')
 }
 function kidClick(a,i){
  switch(a){
- case 'year':case 'month':return yearPopup();
- case 'birthday':birthday(i);closeDraw();if(!young())popup('18 ans · Premier casting',sub('Tu peux désormais participer à une émission, venir en guest ou passer en régie. Tu avances maintenant mois par mois.')+'<div class="payout">'+I('money',24)+euro(L.money)+' · '+fr(L.fans)+' abonnés</div>'+action('roles','Voir les castings','career')+button('close','Continuer ma vie','secondary'),'career');return;
- case 'calendar':case 'growth':return popup('Mes étapes',sub('Deux activités facultatives par an. Avec + 1 an, fais un choix puis fête ton anniversaire.')+[0,3,6,11,15,18].map(n=>'<p>'+I(age()>=n?'check':'calendar')+' <b>'+yearsText(n)+'</b> · '+(n===18?'Castings, réseaux et emploi':phase(n))+'</p>').join('')+action('year','Grandir','cake'),'calendar');
+ case 'year':return yearPopup();
+ case 'month':if(L.m%12===11)return yearPopup();kidMonth();return closeDraw();
+ case 'birthday':birthday(i);closeDraw();if(!young())popup('18 ans · Premier casting',sub('Tu peux désormais participer à une émission, venir en guest ou passer en régie. Ta première vidéo est en ligne. Découvre aussi le mode adulte facultatif dans Mes vies.')+'<div class="payout">'+I('money',24)+euro(L.money)+' · '+fr(L.fans)+' abonnés</div>'+action('roles','Voir les castings','career')+button('close','Continuer ma vie','secondary'),'career');return;
+ case 'calendar':case 'growth':return popup('Mes étapes',sub('Deux activités par mois. Tu peux passer les mois restants avec le choix de fin d’année.')+[0,3,6,11,15,18].map(n=>'<p>'+I(age()>=n?'check':'calendar')+' <b>'+yearsText(n)+'</b> · '+(n===18?'Castings, réseaux et emploi':phase(n))+'</p>').join('')+action('year','Anniversaire suivant','cake'),'calendar');
  case 'pocket':return popup("Ma tirelire",'<div class="payout">'+I('money',24)+euro(L.money)+'</div>'+sub("Tes proches prennent en charge tes dépenses. Dès 6 ans, tu reçois de l’argent à ton anniversaire. Tu garderas tes économies à 18 ans."),'money');
  case 'family':case 'learn':case 'fun':{
   choices=kidTasks(a);let family=a==='family';
   let intro=family?[8,9,...(age()>=3?[6]:[]),...(age()>=5?[7]:[])].map(j=>'<div class="childTie"><b>'+people[j][0]+'</b>'+bar(L.contacts[j],'rep')+'<b>'+L.contacts[j]+'</b></div>').join(''):'';
-  popup(family?'Mes proches':a==='learn'?(age()<3?'Éveil':'École'):'Loisirs',intro+sub(L.used.length+' / 2 activités cette année')+choices.map((o,j)=>menu('kidtask-'+j,o.title,null,reason(o)||(o.e.money?euro(o.e.money):''),reason(o)?'disabled':'')).join('')+action('year','Grandir','cake'),family?'relation':a==='learn'?'book':'hobby');return
+  popup(family?'Mes proches':a==='learn'?(age()<3?'Éveil':'École'):'Loisirs',intro+sub(L.used.length+' / 2 activités ce mois-ci')+choices.map((o,j)=>menu('kidtask-'+j,o.title,null,reason(o)||(o.e.money?euro(o.e.money):''),reason(o)?'disabled':'')).join('')+action('year','Anniversaire suivant','cake'),family?'relation':a==='learn'?'book':'hobby');return
  }
  case 'kidtask':if(choices[i]&&!reason(choices[i]))doAction(choices[i]);return closeDraw()
  }
+}
+const kidMonths=[
+ ['Je reconnais la voix de maman.','Papa fait danser mon doudou.','Je retourne la tête au moindre bruit.','Mon rire fait rire tout le salon.','J’ai découvert mes pieds. Grande journée.','Je tape sur ma tablette de chaise haute.','J’ai vidé un panier de chaussettes.','Je fais tomber ma cuillère pour la quatrième fois.','Je me déplace plus vite que prévu.','Je dis au revoir de la main.','J’essaie de me lever en tenant le canapé.'],
+ ['Je refais la déco au crayon.','On apprend à compter les marches.','Je découvre les flaques.','Papa cherche sa télécommande. Je sais où elle est.','Je collectionne les cailloux.','Une chanson tourne en boucle dans la voiture.','Je refuse de quitter le parc.','J’apprends à mettre mes chaussures.','J’essaie de dessiner notre famille.','Je goûte un fruit inconnu.','Je choisis le gâteau de mon anniversaire.'],
+ ['On a changé de place en classe.','On invente un jeu à la récré.','Je raconte une histoire devant ma classe.','Je prépare un spectacle.','La maîtresse adore mon dessin.','Je cours sous les jets d’eau.','Mes parents ressortent les albums de famille.','C’est la rentrée. Nouveau cartable.','On prend la photo de classe.','La pluie a réveillé toute la maison.','Je prépare un cadeau en cachette.'],
+ ['Je joue dans la cour après les cours.','Je révise avec Nina.','Notre exposé se transforme en spectacle.','Sam invente un tournoi de foot.','Je choisis un livre à la bibliothèque.','On répète pour la fête de l’école.','J’organise une chasse au trésor.','On échange nos souvenirs de vacances.','Je rejoins un jeu à la récré.','Je négocie une sortie avec mes parents.','Sam m’aide à décorer le salon.'],
+ ['Notre groupe de classe débat du voyage scolaire.','On monte un projet à trois.','Le prof me demande de passer au tableau.','Je trouve un nouveau morceau à écouter.','On tourne une vidéo avec Sam.','Les résultats de fin d’année arrivent.','Nina me fait découvrir une série.','Je compare les emplois du temps.','On s’inscrit à un club.','Je prépare une présentation.','Ma famille ressort mes vidéos de bébé.']
+];
+function kidMonth(){
+ if(!young()||L.m%12===11)return;
+ const a=age(),phaseId=a===0?0:a<3?1:a<6?2:a<11?3:4;
+ const month=L.m%12,story=kidMonths[phaseId][month];
+ L.m++;L.used=[];
+ const delta=change({power:14,joy:month%3===0?1:0});
+ if(month%3===1)delta.push(...grow(10+(month+a)%10,1));
+ if(a>=6&&month===5){
+  const n=Math.round((meanGroup(1)+skill(45)+skill(12))/3);
+  record(story+' Ma moyenne est de '+Math.min(20,Math.round(6+n*.15))+'/20.',delta,'book')
+ }else record(story,delta,'book');
+ keep()
 }

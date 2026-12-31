@@ -10,11 +10,11 @@ const houses=[["Chez un proche",240],["En colocation",490],["Studio en ville",78
 let lives=readData("lives",[]),L,role=0,show=0,bias=0;
 const age=()=>L.startAge+Math.floor(L.m/12);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function fresh(name='Alex',city='Lyon',years=0,face=0,cc='FR'){
+function fresh(name='Alex',city='Lyon',years=0,face=0,cc='FR',focus=0){
  const v={id:Date.now().toString(36)+Math.random().toString(36).slice(3,8),name,city,startAge:years,face,cc,m:0,money:1250,fans:420,joy:83,power:92,charm:64,rep:42,job:1,home:0,
  contacts:[43,41,46,44,50,45,68,76,88,77],partner:-1,known:false,used:[],seen:[],due:[],inbox:null,badges:[],history:[],seasons:[],bank:0,turn:null,tvCount:0,notes:[],closed:false};
  if(years===0)Object.assign(v,{birthYear:2009,flags:[],money:0,fans:0,job:0,charm:20,rep:25,history:[]});
- return v
+ identity(v,focus);return v
 }
 function record(txt,changes=[],mark=''){
  L.history.push({m:L.m,txt,changes,mark});
@@ -23,7 +23,7 @@ function keep(){
  L.modified=Date.now();lives=[L,...lives.filter(x=>x.id!==L.id)];storeData("lives",lives);
 }
 function resume(v){
- L=v;
+ L=v;identity(v);
  if(L.turn?.edition&&byEdition.has(L.turn.edition))L.turn.show=byEdition.get(L.turn.edition);
  if(L.turn) L.turn.follow=L.fans;
 }
@@ -34,6 +34,7 @@ function change(e){
   const rel=k.charAt(0)==='@',obj=rel?L.contacts:L,a=rel?+k.slice(1):k,before=obj[a];
   obj[a]=clamp(before+d,k==='money'?-Infinity:0,(k==='money'||k==='fans')?Infinity:100);
   if(before!==obj[a])delta.push([rel?people[a][0]:statsLabels[k],obj[a]-before]);
+  if(rel)bondShift(a,obj[a]-before);
   if(rel&&a<6&&L.turn)L.turn.links[a]=obj[a]
  }
  if(L.turn)L.turn.follow=L.fans;
@@ -53,8 +54,8 @@ const cash=()=>L.money;
 const maxMoves=3;
 function reason(a){
  if(L.closed)return 'Vie terminée';
- if(a.cost&&L.used.length>=(young()?2:maxMoves))return young()?'Année complète':'Mois complet';
- if(a.cost&&L.used.includes(a.title))return young()?'Déjà fait cette année':'Déjà fait ce mois-ci';
+ if(a.cost&&L.used.length>=(young()?2:maxMoves))return 'Mois complet';
+ if(a.cost&&L.used.includes(a.title))return 'Déjà fait ce mois-ci';
  if(a.e.money<0&&cash()<-a.e.money)return 'Solde insuffisant';
  if(a.e.power<0&&L.power<-a.e.power)return 'Pas assez d’énergie';
  return a.lock||''
@@ -62,8 +63,8 @@ function reason(a){
 function doAction(a){
  if(reason(a))return;
  if(a.cost)L.used.push(a.title);
- const d=change(a.e);
- const extra=a.fn?.()||'';
+ const d=change(a.e);d.push(...practice(a));
+ const extra=(a.fn?.()||'')+(a.tag!==undefined?' '+learnFriend(a.tag,a):'');
  record(a.txt+(extra?' '+extra:''),d);
  milestones();keep()
 }
@@ -73,14 +74,14 @@ function monthly(inShow=false){
  const j=jobs[L.job],rent=houses[L.home][1],pay=j[1]-rent;
  const loss=L.fans>2500?Math.floor(L.fans*.006):0;
  let low=L.money+pay<0;
- const diff=change({money:pay,power:34-j[2],joy:low?-6:L.home-1,fans:inShow?0:-loss});
+ const diff=change({money:pay,power:24+Math.round(skill(1)/5)-j[2],joy:low?-6:L.home-1,fans:inShow?0:-loss});
  const fallout=L.due.filter(s=>s.at<=L.m);L.due=L.due.filter(s=>s.at>L.m);
  let title=L.m%12===0?"Aujourd’hui, j’ai "+age()+" ans ! ":"";
  let spend=pay>=0?"Il me reste "+euro(pay)+" après mes dépenses du mois.":"J’ai dépensé "+euro(-pay)+" de plus que mes revenus.";
  record(title+(inShow?'Le tournage avance. ':'')+spend+(low?" Mon compte est à découvert.":""),diff,L.m%12===0?'cake':'');
  if(L.m%12===0){record("Pour mon anniversaire, mes proches ont fait une cagnotte.",change({money:100,joy:5}));}
  for(let f of fallout)record(f.txt,change(f.e),'book');
- if(L.partner>=0&&!L.dates?.includes(L.m-1))change({['@'+L.partner]:-4});
+ lifestyle(inShow);socialMonth();studioPay();
  if(!inShow){
   if(L.m%5===0&&L.seasons.length){const last=L.seasons.at(-1);record("Une ancienne séquence de "+last.name+" tourne à nouveau.",change({fans:last.win?540:110,rep:last.win?3:1}))}
   drawEvent();
@@ -94,10 +95,11 @@ function relationship(i){
  act("Inviter au resto","On a refait le monde avec "+n+" jusqu’à la fermeture.",{[k]:15,joy:9,money:-44,power:-6}),
  act("Poster une vidéo ensemble","J’ai proposé à "+n+" de rejouer notre première rencontre.",{[k]:r>=55?5:-9,fans:r>=55?310:30,rep:r>=55?2:-2,power:-8}),
  act("Vider mon sac","J’ai dit ses quatre vérités à "+n+". Ça fait du bien sur le moment.",{[k]:-17,joy:3,charm:2})];
- if(i<8&&i!==4){
+ if(eligible(i)){
   if(lover)arr.push(act("Rompre","J’ai mis fin à mon histoire avec "+n+".",{[k]:-25,joy:-6},1,()=>{L.partner=-1}));
   else if(L.partner===-1){
-   const yes=r>=76||r>=60&&L.charm>=52;
+   const f=acquaintance(i);
+   const yes=f.trust>=40&&r>=52&&(r*2+L.charm+meanGroup(5)+f.attraction+skill(61)+f.scores[61]>=352||r>=80);
    arr.push(act("Proposer un rendez-vous amoureux",yes?n+" a accepté. On a décidé de se mettre ensemble !":n+" préfère qu’on reste amis.",{[k]:yes?8:-6,joy:yes?14:-5},1,()=>{if(yes)L.partner=i}))
   }
  }
@@ -112,8 +114,9 @@ function activities(){
  act("Aider une association","Une journée à distribuer des repas. J’ai promis de revenir.",{power:-12,rep:7,joy:6}),
  act("Organiser une soirée","J’ai réuni toute la bande. Sam a fait le DJ avec son portable à 3 %.",{money:-120,power:-15,joy:15,'@7':9,'@6':9,charm:4})]
 }
+function partnerFee(){return Math.round((100+L.fans*.022)*(.65+skill(90)/200+meanGroup(9)/500))}
 function socialActions(){
- const base=Math.round(50+L.charm*2+L.fans*.018/(1+L.fans/150000)+L.rep),sponsor=L.fans>=1000,fee=100+Math.floor(L.fans*.022);
+ const base=Math.round((50+L.charm*2+L.fans*.018/(1+L.fans/150000)+L.rep)*(.65+meanGroup(8)/125)),sponsor=L.fans>=1000,fee=partnerFee();
  return [
  act("Poster une vidéo","J’ai publié les coulisses de ma journée.",{power:-8,fans:base,charm:1},1,()=>{if(Math.random()<.22)schedule(1,"Ma vidéo a fini dans les recommandations.",{fans:base*4,rep:3})}),
  act("Faire un direct","J’ai répondu aux questions sans filtre. On m’a même demandé la marque de mon canapé.",{power:-14,fans:Math.round(base*1.35),rep:4,joy:3}),
@@ -200,17 +203,18 @@ function resolveEvent(i){
  const [title,body,...choices]=currentEvent(),o=choices[i];if(!o||o[2].money<0&&-o[2].money>L.money)return;
  L.inbox=null;if(o[3])schedule(...o[3]);record(o[1],change(o[2]),'event');milestones();keep()
 }
-function startTV(){
+function startTV(fee=0){
  if(young())return;
  let t=start(role,show,L.name,bias,{season:L.tvCount,follow:L.fans,bank:L.bank});
- t.p=clamp(t.p+Math.round((L.charm-50)/6));t.t=clamp(t.t+Math.round((L.rep+L.power+L.joy-180)/8));
+ t.p=clamp(t.p+Math.round((L.charm-50)/6+(showAptitude()-45)/4));t.t=clamp(t.t+Math.round((L.rep+L.power+L.joy-180)/8+(skill(78)-50-dataD().stress)/10));
  t.links=t.links.map((n,i)=>clamp(L.contacts[i]+n-50));L.contacts.splice(0,6,...t.links);L.known=true;
- L.turn=t;L.tvCount=t.season;record("Je rejoins "+formats[show].name+" en tant que "+roles[role][0].toLowerCase()+".",change({power:-6}),'clap');keep()
+ t.contractFee=fee;L.turn=t;L.tvCount=t.season;record("Je rejoins "+formats[show].name+" en tant que "+roles[role][0].toLowerCase()+".",change({power:-6}),'clap');keep()
 }
 function tvChoice(i){
  let g=L.turn;if(!choose(g,i))return;
  let line=g.log.at(-1),delta=change({fans:line.gain,power:-5,joy:g.p>=line.before.p?2:-2});
- L.contacts.splice(0,6,...g.links);
+ g.links.forEach((v,i)=>bondShift(i,v-L.contacts[i]));L.contacts.splice(0,6,...g.links);
+ delta.push(...grow(70+(g.log.length-1)%10,2));
  record(formats[g.show].name+" • "+line.title+" — "+line.reply,delta,"clap");milestones();keep()
 }
 function advanceTV(){
@@ -218,6 +222,7 @@ function advanceTV(){
  if(g.log.length%2===0||g.ending)monthly(true);
  if(g.ending){
   let e=g.ending,x=formats[g.show];L.bank=g.bank;
+  if(g.contractFee){e.pay+=g.contractFee;L.bank+=g.contractFee;e.detail+=' Forfait de présence inclus · '+g.contractFee+' €.'}
   L.seasons.push({name:x.name,region:regionText(x),role:g.role,m:L.m,...e});
   record(e.heading+" — "+e.detail,change({money:e.pay,rep:e.win?10:-3,joy:e.win?15:-6,charm:3}),e.win?'crown':'clap');L.turn=null;
   schedule(1,"Les rediffusions de "+x.name+" m’ont ramené du monde.",{fans:e.win?800:180});

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hors Antenne · Choisis ton interface</title>
+<link rel="icon" href="img/logo.webp">
+<style>
+@font-face{font-family:DM;src:url(fonts/DMSans_400Regular.woff)}
+@font-face{font-family:DM;src:url(fonts/DMSans_700Bold.woff);font-weight:bold}
+@font-face{font-family:BC;src:url(fonts/BarlowCondensed_700Bold_Italic.woff);font-style:italic;font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;color:#141c35;background:#edf0f7;font:15px/1.4 DM,system-ui,sans-serif}
+main{width:min(1580px,97%);margin:0 auto 32px}
+h1,h2,h3,p{margin:0}
+header,.tabs,.seg,.row,.profile,.barlabel,.tabs a,.tap,.brand,.links,.links span,.post,.username,.info{display:flex;align-items:center}
+header{margin:auto;padding:21px 0 17px;gap:15px;justify-content:space-between}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.05em}
+header p,.intro{font-size:14px;color:#4f5870}
+.seg,.tabs{gap:4px;padding:4px;background:#dce1ec;border-radius:14px}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;font-weight:bold;border:0;background:transparent;border-radius:11px;padding:10px 19px}
+button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #2230601a;color:#161e3a}
+.tabs{display:none}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(4,1fr)}
+.item{min-width:0}
+h2{font-size:19px;margin:9px 0 13px;letter-spacing:-.04em}
+h2 b{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--hi);border-radius:8px;color:white;margin-right:8px}
+.phone{overflow:hidden;position:relative;display:flex;flex-direction:column;min-height:670px;height:100%;border-radius:23px;background:white;box-shadow:0 8px 26px #15244713,0 0 0 1px #1725481c}
+.item{display:flex;flex-direction:column}
+.brand,.row,.links,.barlabel{justify-content:space-between}
+.brand{padding:14px 18px;font-size:17px;font-weight:bold;letter-spacing:-.03em}
+svg{display:block;width:21px;height:21px}
+.profile{gap:10px}
+.profile span{font-size:13px;display:block;margin-top:1px}
+.profile strong{font-size:18px;letter-spacing:-.03em}
+.portrait{width:53px;height:53px;border-radius:50%;background:url(img/birth.webp) center 46% / 293% auto;flex-shrink:0}
+.adult .portrait{background:url(img/avatars.webp) 0 0 / 404% 404%}
+.art{background:url(img/birth.webp) center/cover;height:145px;flex-shrink:0}
+.adult .art{background-image:url(img/poster.webp)}
+.story{padding:18px 19px;line-height:1.55}
+.story h3{margin:0 0 8px;font-size:22px;letter-spacing:-.04em;line-height:1.14}
+.story p+p{margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.barlabel{font-weight:bold;font-size:12px}
+.bar{margin-top:5px;height:7px;background:#e8ebf3;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--c)}
+.links{margin-top:auto;padding:11px 8px 15px;gap:3px}
+.links span{flex:1;flex-direction:column;gap:5px;font-size:11px;font-weight:bold}
+.tap{justify-content:center;gap:5px;font-size:18px;font-weight:bold;letter-spacing:-.025em;border-radius:12px}
+.links .tap{flex:none;padding:12px 9px;min-width:72px}
+.info{justify-content:space-between;gap:5px}
+.A{--hi:#2857e1}
+.A .brand{background:#154ada;color:#fff}
+.A .profile{background:linear-gradient(#154ada,#3667f9);color:white;padding:6px 16px 21px}
+.A .portrait{border:2px solid white}
+.A .profile b{margin-left:auto;background:#ffffff26;padding:6px 10px;border-radius:10px}
+.A .story h3{color:#154ada;font-size:19px}
+.A .story{margin:18px 15px 0 22px;padding:0 0 12px 17px;border-left:2px solid #dfe5f6;position:relative}
+.A .story:before{content:'';position:absolute;top:3px;left:-7px;background:var(--hi);border-radius:20px;width:12px;height:12px}
+.A .info{padding:0 18px;color:#677593;font-size:12px;font-weight:bold;letter-spacing:.04em}
+.A .art{display:none}
+.A .stats{margin-top:auto;grid-template-columns:1fr;gap:9px;padding:14px 17px;border-top:1px solid #e8ebf4}
+.A .stat{display:grid;grid-template-columns:116px 1fr;align-items:center;gap:14px}
+.A .bar{margin:0;height:10px}
+.A .tap{background:#0e895b;color:white;border-radius:24px}
+.A .links{margin-top:0;border-top:1px solid #dbe3ec;color:#254173}
+.A .accent{padding:12px 15px;margin:0 16px 16px 39px;background:#eff4ff;font-weight:bold;color:#1c4cb8;border-radius:13px}
+.B{--hi:#af553c;color:#452f26}
+.B .phone{background:repeating-linear-gradient(#fff9ee 0 26px,#f3e5cd 26px 27px)}
+.B .brand{font:italic bold 23px Georgia,serif;color:#884532}
+.B .profile{margin:0 16px 12px}
+.B .portrait{border:3px solid white;box-shadow:0 1px 5px #34200b33}
+.B .profile b{margin-left:auto}
+.B .stats{padding:0 18px 14px}
+.B .bar{background:#ede2d1;height:6px}
+.B figure{margin:7px 21px 11px;background:white;padding:7px 7px 11px;transform:rotate(-2.5deg);box-shadow:1px 3px 8px #42270a30;position:relative}
+.B figure:before{position:absolute;content:'';top:-8px;left:34%;width:32%;height:22px;background:#ffdc84ca;transform:rotate(5deg)}
+.B figcaption{font:italic 15px Georgia;text-align:center;padding-top:8px}
+.B .story{padding:9px 20px 14px}
+.B .story h3{font:bold italic 25px Georgia,serif;letter-spacing:-.035em;color:#9b4126}
+.B .links{background:#fffaf0;border-top:1px solid #ecd7b9}
+.B .tap{background:#a9442a;color:white;transform:rotate(-3deg);border-radius:30px}
+.C{--hi:#7a38eb}
+.C .phone{background:#121022;color:white}
+.C .brand{font:bold italic 24px BC;position:absolute;inset:0 0 auto;z-index:2;text-shadow:0 1px 8px #110c22}
+.C .art{height:262px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 17px}
+.C .art:before{content:'';position:absolute;inset:0;background:linear-gradient(#0e0e22ad,transparent 25%,#12102233 45%,#121022 99%)}
+.C .art>*{z-index:1}
+.C .art b{font-size:11px;letter-spacing:.12em;border-left:4px solid #ff3c92;padding-left:9px;text-shadow:0 2px 6px #120e22}
+.C h3{font:italic bold 39px/1 BC;text-transform:uppercase;margin-top:5px}
+.C .profile{margin:0 17px;background:#27253e;border:1px solid #3a374f;border-radius:16px;padding:10px}
+.C .portrait{width:43px;height:43px}
+.C .profile span{color:#cbc5e3}
+.C .profile b{margin-left:auto;color:#73e8ce}
+.C .stats{padding:14px 19px 0}
+.C .bar{background:#3a3753;height:5px}
+.C .story{color:#e2dff7}
+.C .tap{background:linear-gradient(95deg,#993ded,#e41a77);padding:13px;margin:0 17px 7px;margin-top:auto;border-radius:30px;color:white}
+.C .links{color:#e1dbf2;margin-top:0}
+.D{--hi:#121316;color:#101419}
+.D .phone{background:#f4f6f7}
+.D .brand{background:#fff;border-bottom:1px solid #e5e9ec;font-weight:bold;font-size:21px;letter-spacing:-.06em}
+.D .profile{padding:12px 16px;background:white}
+.D .profile .portrait{outline:2px solid #e43268;border:3px solid #fff}
+.D .profile b{margin-left:auto}
+.D .stats{padding:4px 12px 14px;grid-template-columns:repeat(4,1fr);gap:4px;background:white}
+.D .stat{background:#f2f4f7;border-radius:12px;padding:8px 2px}
+.D .barlabel{flex-direction:column-reverse;font-size:11px}
+.D .barlabel b{color:#161834;font-size:16px}
+.D .bar{display:none}
+.D .post{padding:13px 15px 8px;gap:10px}
+.D .post .portrait{width:34px;height:34px}
+.D .post small{color:#5a6374;display:block}
+.D .post svg{margin-left:auto}
+.D .feed{margin:10px 0;background:white;overflow:hidden}
+.D .story{padding:6px 16px 13px;line-height:1.42}
+.D .story h3{font-size:18px}
+.D .art{height:143px}
+.D .row{padding:11px 17px}
+.D .links{background:white}
+.D .tap{background:#151823;color:white;border-radius:15px;box-shadow:-3px 0 #28ddca,3px 0 #ff4472}
+footer{margin-top:22px;text-align:center}
+a{color:#1948a9;font-weight:bold}
+@media(min-width:781px) and (max-width:1280px){main{max-width:850px}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:780px){
+ main{width:min(95%,420px)}
+ header{display:block;padding:9px 0}
+ header p{font-size:13px}
+ .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#dce1ec}
+ .tabs button{padding:9px 1px;font-size:13px}
+ .seg{position:absolute;right:2.5%;top:7px;gap:1px}
+ .seg button{padding:6px 7px;font-size:12px}
+ header h1{font-size:20px;margin:3px 0 6px}
+ .grid{display:block}
+ .item:not(.current){display:none}
+ .phone{min-height:0;height:auto}
+ .A .phone{min-height:600px}
+ .A .accent{margin-bottom:20px}
+ .C .art{height:231px}
+ .item h2{font-size:16px;margin:8px 2px}
+ h2 b{width:22px;height:22px;font-size:14px}
+ footer{margin:14px 0}
+}
+@media(max-width:360px){header h1{font-size:17px}.seg button{font-size:11px}}
+</style>
+<main>
+<header><div><h1>Hors Antenne</h1><p>Maquettes · Compare la même scène dans quatre styles.</p></div>
+<div class="seg"><button data-stage="0" aria-pressed="true">Naissance</button><button data-stage="1" aria-pressed="false">18 ans</button></div></header>
+<div class="tabs"></div><div class="grid"></div>
+<footer><a href="./">Retour au jeu</a></footer>
+</main>
+<script>
+const icons={menu:"M3 5h18M3 12h18M3 19h18",star:"m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z",book:"M3 4Q8 2 12 5Q16 2 21 4V20Q16 18 12 21Q8 18 3 20ZM12 5V21",users:"M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M1 21a7 7 0 0 1 14 0M16 5q6 3 0 7m2 3q4 1 4 6",clock:"M12 2a10 10 0 1 0 .1 0M12 6v6l4 2",plus:"M12 4v16M4 12h16",play:"M6 3v18l15-9Z",heart:"M12 21S1 15 1 8Q3-2 12 6Q21-2 23 8Q23 15 12 21Z",send:"M2 10 22 2 15 22 10 14ZM10 14 22 2",bubble:"M4 3h16v13H9l-5 5Z",tag:"M5 3h14v19l-7-5-7 5Z"}
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
+const names=['Journal','Album','Prime time','Fil social'],titles=['Journal épuré','Album souvenir','Prime time','Fil social'];
+let active=0,adult=false;
+const tabs=document.querySelector('.tabs');
+tabs.innerHTML=names.map((n,i)=>'<button data-tab="'+i+'">'+String.fromCharCode(65+i)+' · '+n+'</button>').join('');
+function render(){
+ document.body.classList.toggle('adult',adult);
+ const name=adult?'Alex, 18 ans':'Alex',place=adult?'Lyon · 720 abonnés':'Lyon · Naissance',date=adult?'Janvier 2027':'Janvier 2009',title=adult?'Mon premier casting':'Ma naissance',summary=adult?'Nina a retrouvé notre sketch du lycée. On le poste ensemble et une boîte de prod me contacte.':'Je m’appelle Alex. Je viens de naître à Lyon.',after=adult?'Sam vient de m’envoyer un vocal. « Frérot, réponds avant qu’ils changent d’avis ! »':'Papa a filmé mes premières minutes. Enfin… surtout ses chaussures. Maman a dû retourner la caméra.';
+ const profile='<div class="profile"><div class="portrait"></div><div><strong>'+name+'</strong><span>'+place+'</span></div><b>'+(adult?'455 €':'0 €')+'</b></div>';
+ const stats='<div class="stats">'+['Bonheur','Énergie','Charisme','Réputation'].map((l,i)=>{const v=(adult?[89,81,69,55]:[83,92,20,25])[i];return '<div class="stat"><div class="barlabel">'+l+' <b>'+v+' %</b></div><div class="bar"><i style="--c:'+['#ff5570','#f8ae18','#936cf6','#12bfa3'][i]+';width:'+v+'%"></i></div></div>'}).join('')+'</div>';
+ const brand=(str='Hors Antenne')=>'<div class="brand">'+icon('menu')+str+icon('star')+'</div>';
+ const links=(center=true)=>'<div class="links">'+['book','users','plus','clock','star'].map((k,i)=>i===2?(center?'<div class="tap">+ 1 '+(adult?'mois':'an')+'</div>':''):'<span>'+icon(k)+(adult?['Carrière','Relations','','Journal','Loisirs']:['Éveil','Proches','','Journal','Loisirs'])[i]+'</span>').join('')+'</div>';
+ const story=(heading=true)=>'<div class="story">'+(heading?'<h3>'+title+'</h3>':'')+'<p>'+summary+'</p><p>'+after+'</p></div>';
+ const art='<div class="art"></div>';
+ const cards=[
+ brand()+profile+'<br><div class="info">'+date.toUpperCase()+'<span>MA VIE</span></div>'+story()+'<div class="accent">'+(adult?'Découvrir les castings':'Mon premier souvenir')+' &nbsp; →</div>'+stats+links(),
+ brand('Mon album')+profile+stats+'<figure>'+art+'<figcaption>'+date+' · Lyon</figcaption></figure>'+story()+links(),
+ brand('HORS ANTENNE')+'<div class="art"><b>SAISON 01 &nbsp; / &nbsp; ÉP. '+(adult?'19':'01')+'</b><h3>'+title+'</h3></div>'+profile+stats+story(false)+'<div class="tap">'+icon('play')+(adult?'Voir les castings':'Jouer le premier épisode')+'</div>'+links(false),
+ brand('Hors Antenne.')+profile+stats+'<div class="feed"><div class="post"><div class="portrait"></div><div><b>@alex</b><small>'+date+' · Journal privé</small></div>'+icon('tag')+'</div>'+story()+art+'<div class="row">'+icon('heart')+icon('bubble')+icon('send')+'</div></div>'+links()
+ ];
+ document.querySelector('.grid').innerHTML=cards.map((v,i)=>{const c='ABCD'[i];return '<section class="item '+c+(i===active?' current':'')+'"><h2><b>'+c+'</b>'+titles[i]+'</h2><div class="phone">'+v+'</div></section>'}).join('');
+ document.querySelectorAll('[data-tab]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+ document.querySelectorAll('[data-stage]').forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===adult)))
+}
+function fromHash(){active=Math.max(0,'ABCD'.indexOf(location.hash.slice(1)));render()}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.stage!==undefined){adult=!!Number(b.dataset.stage);render()}else location.hash='ABCD'[b.dataset.tab]});
+window.addEventListener('hashchange',fromHash);fromHash();
+</script>
+</html>

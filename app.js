@@ -35,25 +35,27 @@ function exitPop(){if(modal.open)modal.close();document.body.classList.remove('l
 modal.addEventListener('close',()=>{if(!modal.open)document.body.classList.remove('locked')});
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)exitPop()}});
 function profile(){
- return '<aside class="profile card"><div class="person"><div class="burst">'+face(L.face,'hero')+'</div>'+round("edit","edit","Modifier mon profil")+'<div class="who"><h2>'+esc(L.name)+'<span> · '+age()+' ans</span></h2><p>'+flags(L.cc)+' '+esc(L.city)+'</p></div></div>'+
- '<div class="counts">'+button('money',I("money",27)+'<span><small>Solde</small><b>'+euro(L.money)+'</b></span>')+button('network',I("fans",27)+'<span><small>Abonnés</small><b>'+fr(L.fans)+'</b></span>')+'</div>'+
+ return '<aside class="profile card"><div class="person"><div class="burst">'+childPortrait(L,'hero')+'</div>'+round("edit","edit","Modifier mon profil")+'<div class="who"><h2>'+esc(L.name)+'<span> · '+yearsText(age())+'</span></h2><p>'+flags(L.cc)+' '+esc(L.city)+'</p></div></div>'+
+ '<div class="counts">'+button(young()?'pocket':'money',I("money",27)+'<span><small>'+(young()?'Tirelire':'Solde')+'</small><b>'+euro(L.money)+'</b></span>')+(young()?button('growth',I('cake',26)+'<span><small>Étape</small><b>'+phase(age())+'</b></span>'):button('network',I("fans",27)+'<span><small>Abonnés</small><b>'+fr(L.fans)+'</b></span>'))+'</div>'+
  '<div class="meters">'+Object.entries(lifeStats).map(([k,t])=>'<div class="meter">'+I(k,21)+'<b>'+t+'</b><strong>'+L[k]+' %</strong>'+bar(L[k],k)+'</div>').join('')+'</div></aside>'
 }
 function promptBox(){
  const t=L.turn;
  if(L.closed)return '<section class="notice"><h2>Fin de carrière</h2>'+sub('Tu as participé à '+L.seasons.length+' saisons. Ton journal reste dans Mes vies.')+action('new','Nouvelle vie','plus')+'</section>';
+ if(young())return kidPanel();
  if(t)return '<section class="notice current"><b class="rubric">TOURNAGE · '+roles[t.role][0]+'</b><h2>'+esc(formats[t.show].name)+'</h2>'+sub((t.stage==='reply'?'Après ta décision':'Scène '+(t.log.length+1)+' sur '+script(t).length)+' · '+esc(regionText(formats[t.show])))+action('scene','Reprendre le tournage','career')+'</section>';
  if(L.inbox!=null)return '<section class="notice"><b class="rubric">ÉVÉNEMENT</b><h2>'+esc(currentEvent()[0])+'</h2>'+sub(esc(currentEvent()[1]))+action("event","Faire mon choix","event")+'</section>';
- if(L.m||L.seasons.length)return '<section class="notice smallNotice"><div><h2>'+(L.seasons.length?'À toi de jouer':'Castings ouverts')+'</h2><p>'+L.used.length+' / 3 activités ce mois-ci</p></div>'+action("roles","Choisir un casting","career")+'</section>';
+ if(L.m&&!(L.birthYear&&age()===18&&L.m===216&&!L.seasons.length)||L.seasons.length)return '<section class="notice smallNotice"><div><h2>'+(L.seasons.length?'À toi de jouer':'Castings ouverts')+'</h2><p>'+L.used.length+' / 3 activités ce mois-ci</p></div>'+action("roles","Choisir un casting","career")+'</section>';
  return '<section class="poster"><div class="art"><span>'+I("star",16)+' Opportunité</span></div><div class="posterText"><div><h2>Mon premier casting</h2><p>Les inscriptions sont ouvertes !</p></div>'+action("roles","Voir les castings","career")+'</div></section>'
 }
 function journal(){
  let html='',last=-1;
- if(L.history.length<=36)html='<div class="entry"><h3>'+L.startAge+' ans</h3><p>Je m’appelle <b>'+esc(L.name)+'</b> et je vis à <b>'+esc(L.city)+'</b>. Entre deux services au resto, je poste des vidéos avec mes potes.</p><p>Hier, une de mes vidéos a dépassé les <b>10 000 vues</b>. Ce matin, j’ai reçu un message d’une boîte de prod.</p></div>';
+ if(L.birthYear&&L.history.length<=36)html='<div class="entry"><h3>Ma naissance</h3><p>Je m’appelle <b>'+esc(L.name)+'</b>. Je viens de naître à <b>'+esc(L.city)+'</b>.</p><p>Papa a filmé mes premières minutes. Enfin… surtout ses chaussures. Maman a dû retourner la caméra.</p></div>';
+ else if(L.history.length<=36)html='<div class="entry"><h3>'+L.startAge+' ans</h3><p>Je m’appelle <b>'+esc(L.name)+'</b> et je vis à <b>'+esc(L.city)+'</b>. Entre deux services au resto, je poste des vidéos avec mes potes.</p><p>Hier, une de mes vidéos a dépassé les <b>10 000 vues</b>. Ce matin, j’ai reçu un message d’une boîte de prod.</p></div>';
  if(L.history.length){
   const log=L.history.slice(-36);
   if(log.length<L.history.length)html+=button('archive','Relire le début','return');
-  for(const a of log){if(last!==a.m){if(last!==-1)html+='</div>';html+='<div class="entry"><h3>'+dateAt(a.m)+' · '+(L.startAge+Math.floor(a.m/12))+' ans</h3>';last=a.m}
+  for(const a of log){if(last!==a.m){if(last!==-1)html+='</div>';html+='<div class="entry"><h3>'+dateAt(a.m)+' · '+yearsText(L.startAge+Math.floor(a.m/12))+'</h3>';last=a.m}
    html+='<p>'+(a.mark?I(a.mark,17):'')+esc(a.txt)+'</p>'+diff(a.changes)
   }html+='</div>'
  }
@@ -63,7 +65,7 @@ function draw(){
  document.documentElement.classList.toggle('big',big);
  app.innerHTML='<header><div class="top">'+button('lives',I('menu',23)+'<span>Mes vies</span>','manage','aria-label="Mes vies"')+logo()+'<div class="tools">'+round("audio",audio?"audio":"mute",audio?"Couper le son":"Activer le son")+round("guide","help","Comment jouer ?")+'</div></div></header>'+
  '<main class="board">'+profile()+journal()+'</main>'+
- '<footer><nav>'+[['career','Carrière'],['relation','Relations'],['month',L.closed?'Nouvelle vie':L.turn?'Tournage':L.inbox!==null?'Décider':'1 mois'],['network','Réseaux'],['hobby','Activités']].map(([k,t],i)=>button(k,I(i===2?L.turn?'play':L.inbox!==null?'event':'plus':k,i===2?31:35)+'<span>'+t+'</span>',i===2?(L.closed||L.turn||L.inbox!==null?'month alt':'month'):'navItem')).join('')+'</nav></footer>';
+ '<footer><nav>'+(young()?[['learn',age()<3?'Éveil':'École'],['family','Proches'],['month','1 an'],['archive','Journal'],['fun','Loisirs']]:[['career','Carrière'],['relation','Relations'],['month',L.closed?'Nouvelle vie':L.turn?'Tournage':L.inbox!==null?'Décider':'1 mois'],['network','Réseaux'],['hobby','Activités']]).map(([k,t],i)=>button(k,I(young()?['book','relation','plus','journal','hobby'][i]:i===2?L.turn?'play':L.inbox!==null?'event':'plus':k,i===2?31:35)+'<span>'+t+'</span>',i===2?(L.closed||L.turn||L.inbox!==null?'month alt':'month'):'navItem')).join('')+'</nav></footer>';
  const feed=$('.scroll');if(L.history.length){feed.scrollTop=feed.scrollHeight;requestAnimationFrame(()=>feed.scrollTop=feed.scrollHeight)}
 }
 function closeDraw(){exitPop();draw()}
@@ -128,14 +130,14 @@ function eventPopup(){
 }
 function lifePicker(){
  popup("Mes vies",action("new","Nouvelle vie","plus")+sub("Sauvegarde automatique dans ce navigateur. Tu peux reprendre chacune de tes vies.")+
- lives.map((v,i)=>button("load-"+i,face(v.face)+'<span><b>'+esc(v.name)+(v.id===L.id?' · En cours':'')+'</b><small>'+dateAt(v.m)+' · '+(v.startAge+Math.floor(v.m/12))+' ans · '+fr(v.fans)+' abonnés'+(v.closed?' · Retraite':'')+'</small></span>','option')).join('')+
- (list.length?'<h3>Parties de la première version</h3>'+sub("Reprendre une ancienne partie crée une vie et conserve la sauvegarde d’origine.")+list.map((v,i)=>menu('old-'+i,esc(v.name)+' · '+esc(formats[v.show].name),'clap',roles[v.role][0]+' · Saison '+v.season+(v.ending?' · Terminée':''))).join(''):'')+(!L.closed?menu('retire','Prendre ma retraite','flag','Terminer cette vie et garder mon journal'):'')+menu('guide','Règles et réglages','help'),"save")
+ lives.map((v,i)=>button("load-"+i,childPortrait(v)+'<span><b>'+esc(v.name)+(v.id===L.id?' · En cours':'')+'</b><small>'+dateAt(v.m,v)+' · '+yearsText(v.startAge+Math.floor(v.m/12))+(v.startAge+Math.floor(v.m/12)<18?'':' · '+fr(v.fans)+' abonnés')+(v.closed?' · Retraite':'')+'</small></span>','option')).join('')+
+ (list.length?'<h3>Parties de la première version</h3>'+sub("Reprendre une ancienne partie crée une vie et conserve la sauvegarde d’origine.")+list.map((v,i)=>menu('old-'+i,esc(v.name)+' · '+esc(formats[v.show].name),'clap',roles[v.role][0]+' · Saison '+v.season+(v.ending?' · Terminée':''))).join(''):'')+(!L.closed&&!young()?menu('retire','Prendre ma retraite','flag','Terminer cette vie et garder mon journal'):'')+menu('guide','Règles et réglages','help'),"save")
 }
 function editLife(edit){
  editing=edit;draft=edit?L.face:Math.floor(Math.random()*8);
- popup(edit?"Mon profil":"Nouvelle vie",'<form id="create"><label for="pseudo">Prénom ou pseudo</label><input id="pseudo" maxlength="24" required value="'+(edit?esc(L.name):'')+'" placeholder="Ton prénom"><div class="split"><div><label for="city">Ville</label><input id="city" maxlength="45" required value="'+(edit?esc(L.city):'')+'" placeholder="Ta ville"></div><div><label for="years">Âge au départ</label><input id="years" type="number" min="18" max="70" required value="'+(edit?L.startAge:21)+'" '+(edit&&L.history.length?'readonly':'')+'></div></div><label for="country">Pays</label><div class="selectWrap"><select id="country">'+options(true,edit?L.cc:'FR')+'</select></div><h3>Ton portrait</h3><div class="faces">'+Array.from({length:16},(_,i)=>button('face-'+i,face(i),'','aria-label="Portrait '+(i+1)+'" aria-pressed="'+(draft===i)+'"')).join("")+'</div><button class="primary" type="submit">'+(edit?'Enregistrer':'Commencer ma vie')+'</button></form>',"edit");
+ popup(edit?"Mon profil":"Nouvelle vie",'<form id="create"><label for="pseudo">Prénom ou pseudo</label><input id="pseudo" maxlength="24" required value="'+(edit?esc(L.name):'')+'" placeholder="Ton prénom"><div class="split"><div><label for="city">Ville</label><input id="city" maxlength="45" required value="'+(edit?esc(L.city):'')+'" placeholder="Ta ville"></div><div><label for="years">Départ</label><input id="years" readonly value="'+(edit?yearsText(L.startAge):'Naissance')+'"></div></div><label for="country">Pays</label><div class="selectWrap"><select id="country">'+options(true,edit?L.cc:'FR')+'</select></div><h3>Ton portrait adulte</h3><div class="faces">'+Array.from({length:16},(_,i)=>button('face-'+i,face(i),'','aria-label="Portrait '+(i+1)+'" aria-pressed="'+(draft===i)+'"')).join("")+'</div><button class="primary" type="submit">'+(edit?'Enregistrer':'Commencer ma vie')+'</button></form>',"edit");
  $('#create').onsubmit=e=>{
-  e.preventDefault();let name=$('#pseudo').value.trim(),city=$('#city').value.trim(),years=Number($('#years').value),cc=$('#country').value;
+  e.preventDefault();let name=$('#pseudo').value.trim(),city=$('#city').value.trim(),years=editing?L.startAge:0,cc=$('#country').value;
   if(!name||!city){(!name?$('#pseudo'):$('#city')).focus();return}
   if(editing)Object.assign(L,{name,city,startAge:years,face:draft,cc});else L=fresh(name,city,years,draft,cc);
   if(L.turn)L.turn.name=name;
@@ -143,13 +145,13 @@ function editLife(edit){
  }
 }
 function importOld(i){
- let g=JSON.parse(JSON.stringify(list[i])); L=fresh(g.name);L.known=true;L.contacts.splice(0,6,...g.links);L.fans=g.follow;L.bank=g.bank;L.money+=g.bank;L.tvCount=g.season;
+ let g=JSON.parse(JSON.stringify(list[i])); L=fresh(g.name,"Lyon",21);L.known=true;L.contacts.splice(0,6,...g.links);L.fans=g.follow;L.bank=g.bank;L.money+=g.bank;L.tvCount=g.season;
  record("J’ai repris ma saison de "+formats[g.show].name+".",[],"clap");
  if(g.ending){L.seasons.push({name:formats[g.show].name,region:regionText(formats[g.show]),role:g.role,m:0,...g.ending});record(g.ending.detail)}else L.turn=g;
  keep();closeDraw();if(L.turn)scenePopup()
 }
 function guide(){
- popup("Comment jouer ?",'<p>Chaque mois, tu peux faire trois activités, puis avancer avec le bouton central. Les événements demandent une réponse. Tu peux les rouvrir dans ton journal.</p><h3>Télé-réalité</h3><p>Choisis ton rôle et ton émission dans Carrière. Deux décisions de tournage font passer un mois. Une fin de saison entame le mois suivant. Les gains sont versés au bilan.</p><p>Ton charisme favorise le public. Ton bonheur, ton énergie et ta réputation modifient la deuxième jauge de départ. La confiance de tes proches évolue avec tes choix. Un couple s’éloigne si tu ne lui consacres pas de temps.</p><h3>Ma vie</h3><p>Touche le crayon pour changer de profil. Tu peux vivre de ton job ou signer des placements de produit dès 1 000 abonnés et 30 de réputation. Les montants, contrats et personnages sont fictifs.</p>'+button("font",big?"Texte standard":"Agrandir le texte","secondary")+catalogueCredits(),'help')
+ popup("Comment jouer ?",'<h3>De la naissance à 18 ans</h3><p>Tu peux faire deux activités par an. Appuie sur + 1 an et choisis comment se termine ton année. Tes amitiés, ton argent et tes souvenirs te suivent.</p><h3>À partir de 18 ans</h3><p>Chaque mois, tu peux faire trois activités, puis avancer avec le bouton central. Les événements demandent une réponse. Tu peux les rouvrir dans ton journal.</p><h3>Télé-réalité</h3><p>Choisis ton rôle et ton émission dans Carrière. Deux décisions de tournage font passer un mois. Une fin de saison entame le mois suivant. Les gains sont versés au bilan.</p><p>Ton charisme favorise le public. Ton bonheur, ton énergie et ta réputation modifient la deuxième jauge de départ. La confiance de tes proches évolue avec tes choix. Un couple s’éloigne si tu ne lui consacres pas de temps.</p><h3>Ma vie</h3><p>Touche le crayon pour changer de profil. Tu peux vivre de ton job ou signer des placements de produit dès 1 000 abonnés et 30 de réputation. Les montants, contrats et personnages sont fictifs.</p>'+button("font",big?"Texte standard":"Agrandir le texte","secondary")+catalogueCredits(),'help')
 }
 function move(){
  if(L.closed)return editLife(false);
@@ -158,6 +160,7 @@ function move(){
  draw();eventPopup()
 }
 function clickAction(a,i,b){
+ if(young()&&!['close','audio','font','guide','lives','load','old','edit','new','face','archive'].includes(a))return kidClick(a,i);
  switch(a){
  case 'close':return exitPop();
  case 'audio':audio=!audio;storeData("fx",audio);draw();return;
@@ -169,7 +172,7 @@ function clickAction(a,i,b){
  case 'edit':return editLife(true);
  case 'new':return editLife(false);
  case 'face':draft=i;document.querySelectorAll('.faces button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i));return;
- case 'archive':return popup("Mon journal",L.history.length?L.history.slice().reverse().map(v=>'<section class="log"><b>'+dateAt(v.m)+'</b><p>'+esc(v.txt)+'</p>'+diff(v.changes)+'</section>').join(''):sub("Tes décisions seront consignées ici."),"journal");
+ case 'archive':{const entries=L.birthYear?[{m:0,txt:'Je viens de naître à '+L.city+'. Mes parents m’appellent '+L.name+'.',changes:[]},...L.history]:L.history;return popup("Mon journal",entries.length?entries.slice().reverse().map(v=>'<section class="log"><b>'+dateAt(v.m)+'</b><p>'+esc(v.txt)+'</p>'+diff(v.changes)+'</section>').join(''):sub("Tes décisions seront consignées ici."),"journal")}
  case 'calendar':return popup(dateAt(L.m),sub(age()+" ans · "+(L.m%12)+" mois")+'<p>Ce mois-ci, il te reste '+(3-L.used.length)+' activités. Ton anniversaire tombe en janvier.</p>'+L.used.map(x=>sub(esc(x))).join('')+action('month',L.turn?'Reprendre le tournage':L.inbox!==null?'Faire mon choix':'Mois suivant','calendar'),'calendar');
  case 'season':return report(L.seasons[i]);
  case 'career':return career();
@@ -211,8 +214,11 @@ let lastTap=0,lastAction='';
 document.addEventListener("click",ev=>{
  let b=ev.target.closest('button[data-act]');if(!b||b.disabled||!b.isConnected)return;
  const [a,v]=b.dataset.act.split('-');
- if(ev.detail&&['start','choice','next','month','resolve','task'].includes(a)){if(lastAction===a&&Date.now()-lastTap<245)return;lastTap=Date.now();lastAction=a}
+ if(ev.detail&&['start','choice','next','month','resolve','task','birthday','kidtask'].includes(a)){if(lastAction===a&&Date.now()-lastTap<245)return;lastTap=Date.now();lastAction=a}
  if(a!=='audio')fx(a==='month'||a==='start');
  clickAction(a,Number(v),b)
 });
-initLibrary();resume(lives[0]||fresh());keep();draw();
+initLibrary();
+const firstBirth=!lives.some(v=>v.birthYear);
+resume(firstBirth?fresh():lives[0]);keep();draw();
+if(firstBirth&&lives.length>1&&persistent)note("Tes anciennes parties sont dans Mes vies.");

@@ -266,3 +266,10 @@ input{margin-bottom:13px}
  .month.alt{font-size:clamp(16px,4.6vw,21px)}
  .month.alt svg{display:none}
 }
+.kid{background:#ffdf99;display:inline-grid;place-items:center;line-height:1;font-size:33px;flex-shrink:0}
+.kid.infant{background:url(img/birth.webp) center 46% / 293% auto no-repeat #ffdf99}
+.art.birth{background-image:url(img/birth.webp);background-position:50% 49%}
+.childTie{display:grid;grid-template-columns:75px 1fr 30px;align-items:center;gap:12px;margin:12px 0}
+#bodyModal p>svg{display:inline;vertical-align:middle}
+@media(min-width:761px){.hero.kid{font-size:76px}}
+@media(max-width:390px){.posterText h2{font-size:1.13rem}}

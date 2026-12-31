@@ -1,6 +1,6 @@
 "use strict";
 const months="Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre".split(" ");
-const dateAt=m=>months[m%12]+" "+(2027+Math.floor(m/12));
+const dateAt=(m,v=L)=>months[m%12]+" "+((v.birthYear||2027)+Math.floor(m/12));
 const lifeStats={joy:"Bonheur",power:"Énergie",charm:"Charisme",rep:"Réputation"};
 const statsLabels={...lifeStats,money:'Solde',fans:'Abonnés'};
 const people=[...cast,["Nina","Amie d’enfance"],["Sam","Meilleur pote"],["Maman","Famille"],["Papa","Famille"]];
@@ -10,9 +10,11 @@ const houses=[["Chez un proche",240],["En colocation",490],["Studio en ville",78
 let lives=readData("lives",[]),L,role=0,show=0,bias=0;
 const age=()=>L.startAge+Math.floor(L.m/12);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function fresh(name='Alex',city='Lyon',years=21,face=0,cc='FR'){
- return {id:Date.now().toString(36)+Math.random().toString(36).slice(3,8),name,city,startAge:years,face,cc,m:0,money:1250,fans:420,joy:83,power:92,charm:64,rep:42,job:1,home:0,
- contacts:[43,41,46,44,50,45,68,76,88,77],partner:-1,known:false,used:[],seen:[],due:[],inbox:null,badges:[],history:[],seasons:[],bank:0,turn:null,tvCount:0,notes:[],closed:false}
+function fresh(name='Alex',city='Lyon',years=0,face=0,cc='FR'){
+ const v={id:Date.now().toString(36)+Math.random().toString(36).slice(3,8),name,city,startAge:years,face,cc,m:0,money:1250,fans:420,joy:83,power:92,charm:64,rep:42,job:1,home:0,
+ contacts:[43,41,46,44,50,45,68,76,88,77],partner:-1,known:false,used:[],seen:[],due:[],inbox:null,badges:[],history:[],seasons:[],bank:0,turn:null,tvCount:0,notes:[],closed:false};
+ if(years===0)Object.assign(v,{birthYear:2009,flags:[],money:0,fans:0,job:0,charm:20,rep:25,history:[]});
+ return v
 }
 function record(txt,changes=[],mark=''){
  L.history.push({m:L.m,txt,changes,mark});
@@ -51,8 +53,8 @@ const cash=()=>L.money;
 const maxMoves=3;
 function reason(a){
  if(L.closed)return 'Vie terminée';
- if(a.cost&&L.used.length>=maxMoves)return 'Mois complet';
- if(a.cost&&L.used.includes(a.title))return 'Déjà fait ce mois-ci';
+ if(a.cost&&L.used.length>=(young()?2:maxMoves))return young()?'Année complète':'Mois complet';
+ if(a.cost&&L.used.includes(a.title))return young()?'Déjà fait cette année':'Déjà fait ce mois-ci';
  if(a.e.money<0&&cash()<-a.e.money)return 'Solde insuffisant';
  if(a.e.power<0&&L.power<-a.e.power)return 'Pas assez d’énergie';
  return a.lock||''
@@ -66,6 +68,7 @@ function doAction(a){
  milestones();keep()
 }
 function monthly(inShow=false){
+ if(young())return;
  L.m++;L.used=[];
  const j=jobs[L.job],rent=houses[L.home][1],pay=j[1]-rent;
  const loss=L.fans>2500?Math.floor(L.fans*.006):0;
@@ -178,7 +181,7 @@ function specialEvents(){
  add(L.rep<25,"Il faut qu’on parle","Une compilation de mes coups de gueule tourne chez les producteurs. Mon agent demande une mise au point.",
  ["Reconnaître mes torts","J’ai présenté mes excuses à l’équipe.",{rep:15,joy:5}],
  ["Remettre une pièce","Mon live a explosé. L’agent beaucoup moins.",{fans:1300,rep:-6}]);
- add(L.m>=12,"La capsule temporelle","J’ai retrouvé une vidéo enregistrée à "+L.startAge+" ans. Je pariais sur mon nombre d’abonnés. Aujourd’hui on est "+fr(L.fans)+".",
+ add(L.m>=(L.birthYear?228:12),"La capsule temporelle","J’ai retrouvé une vidéo enregistrée à "+(L.startAge||18)+" ans. Je pariais sur mon nombre d’abonnés. Aujourd’hui on est "+fr(L.fans)+".",
  ["Publier la comparaison","Les anciens ont ressorti mes premières vidéos.",{fans:440,joy:8}],
  ["Refaire le pari pour dans un an","J’ai mis une alarme dans douze mois.",{charm:4},[12,"Mon pari d’il y a un an est ressorti. Quel chemin parcouru !",{joy:12}]]);
  return events
@@ -198,6 +201,7 @@ function resolveEvent(i){
  L.inbox=null;if(o[3])schedule(...o[3]);record(o[1],change(o[2]),'event');milestones();keep()
 }
 function startTV(){
+ if(young())return;
  let t=start(role,show,L.name,bias,{season:L.tvCount,follow:L.fans,bank:L.bank});
  t.p=clamp(t.p+Math.round((L.charm-50)/6));t.t=clamp(t.t+Math.round((L.rep+L.power+L.joy-180)/8));
  t.links=t.links.map((n,i)=>clamp(L.contacts[i]+n-50));L.contacts.splice(0,6,...t.links);L.known=true;

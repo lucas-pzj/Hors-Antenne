@@ -4,10 +4,13 @@
 
 Un jeu narratif de télé-réalité en français. Incarne un candidat, un guest ou un producteur, puis retrouve tes proches entre les tournages. Tes choix influencent ta vie privée, tes finances et ta réputation.
 
+Les [quatre maquettes d’interface](styles.html) sont indépendantes du jeu et des sauvegardes.
+
 ## Première partie
 
 - Utilise le crayon pour personnaliser ton profil ou ouvre **Mes vies** pour créer un autre personnage.
 - Ouvre **Carrière** pour choisir un rôle et une émission.
+- Dès la naissance, grandis par étapes de 1 an avec deux activités facultatives et un choix par an. Les castings ouvrent à 18 ans.
 - Entre les tournages, fais jusqu’à trois activités puis appuie sur **+ 1 mois**.
 - Retrouve tes parties dans **Mes vies** sur le même navigateur et la même adresse. Effacer les données du site efface aussi les sauvegardes.
 

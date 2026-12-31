@@ -28,3 +28,15 @@ Avec Node.js, lance `node tests/simulation.cjs` pour simuler les parcours du cat
 ## À propos
 
 Jeu indépendant et non officiel. Les personnages et intrigues sont fictifs. Les émissions sont référencées par leur nom et plusieurs partagent des mécaniques adaptées à leur genre. Les licences des polices DM Sans et Barlow Condensed figurent dans `fonts/`.
+
+## V8 · Projets, entourage et coulisses
+
+- **Projets** ouvre 21 parcours répartis selon les âges. Chacun propose trois décisions, une par mois, et des préparations facultatives. Tu peux avancer sur plusieurs parcours à la fois. Les souvenirs d’enfance influencent les projets suivants.
+- **École → Mon bulletin** permet de réviser quatre matières entre 6 et 17 ans. Le bilan annuel est conservé. Un bon bulletin favorise le parcours commercial.
+- **Messages** propose 22 conversations selon ton âge et tes rencontres. Une réponse peut avoir un effet immédiat et une suite différée.
+- **Carrière → Travail et entreprises** donne accès aux promotions et aux 14 métiers. Cinq activités professionnelles permettent aussi d’ouvrir, d’agrandir ou de céder une entreprise. Les projets et les formations sont des versions condensées pour le jeu.
+- **Réseaux → Ma chaîne et mes contrats** gère la ligne éditoriale et quatre marques fictives. Livre le nombre de vidéos et de directs demandé avant la date limite.
+- **Relations → Mon foyer** suit la vie à deux et les enfants. Jouer la vie d’un enfant crée une sauvegarde indépendante à sa naissance, avec des aptitudes héritées et un bonus de départ. Le parent garde sa sauvegarde. Les deux histoires ne sont pas synchronisées.
+- **Coulisses** propose une décision facultative avant chaque épisode. La spécialité du programme, le rôle et la confiance du casting influencent les options. Les choix sont conservés dans le bilan des saisons terminées en V8.
+
+Lance également `node tests/parcours.cjs` pour vérifier les parcours, les dialogues, la scolarité, les contrats, les promotions, les entreprises, les générations et les coulisses. Les tests simulent des parties fictives.

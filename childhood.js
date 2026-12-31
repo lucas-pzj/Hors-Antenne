@@ -36,8 +36,10 @@ function yearStory(){
 function birthday(i){
  if(!young())return;
  const [,,...opts]=yearStory(),o=opts[i];if(!o)return;
+ schoolYear();
  record(o[1],change(o[2]),'event');if(o[3])L.flags.push(o[3]);
  L.m+=12-L.m%12;L.used=[];let n=age();
+ applyPending();pathMonth();entourageMonth();
  const gift=Math.round((n>=15?60:n>=11?35:n>=6?15:0)*[.6,1,1.8][dataD().family]);
  const newStage={3:'Je rentre en maternelle et je rencontre Nina.',5:'Sam rejoint notre petite bande.',6:'Direction la grande école. Ma tirelire commence à se remplir.',11:'J’entre au collège.',15:'Premier jour au lycée.'};
  const delta=change({power:18,money:gift,joy:-2});
@@ -91,6 +93,7 @@ function kidClick(a,i){
  case 'family':case 'learn':case 'fun':{
   choices=kidTasks(a);let family=a==='family';
   let intro=family?[8,9,...(age()>=3?[6]:[]),...(age()>=5?[7]:[])].map(j=>'<div class="childTie"><b>'+people[j][0]+'</b>'+bar(L.contacts[j],'rep')+'<b>'+L.contacts[j]+'</b></div>').join(''):'';
+  if(a==='learn'&&age()>=6)intro=menu('school','Mon bulletin','book','Moyenne · '+gradeAverage(marks()).toLocaleString('fr-FR')+'/20 · Réviser');
   popup(family?'Mes proches':a==='learn'?(age()<3?'Éveil':'École'):'Loisirs',intro+sub(activityHint)+taskRows(choices,'kidtask')+action('year','Anniversaire suivant','cake'),family?'relation':a==='learn'?'book':'hobby');return
  }
  case 'kidtask':if(choices[i]&&!reason(choices[i]))doAction(choices[i]);return closeDraw()
@@ -108,11 +111,12 @@ function kidMonth(){
  const a=age(),phaseId=a===0?0:a<3?1:a<6?2:a<11?3:4;
  const month=L.m%12,story=kidMonths[phaseId][month];
  L.m++;L.used=[];
+ applyPending();pathMonth();entourageMonth();
  const delta=change({power:14,joy:month%3===0?1:0});
  if(month%3===1)delta.push(...grow(10+(month+a)%10,1));
  if(a>=6&&month===5){
-  const n=Math.round((meanGroup(1)+skill(45)+skill(12))/3);
-  record(story+' Ma moyenne est de '+Math.min(20,Math.round(6+n*.15))+'/20.',delta,'book')
+  const n=gradeAverage(marks()).toLocaleString('fr-FR');
+  record(story+' Ma moyenne est de '+n+'/20.',delta,'book')
  }else record(story,delta,'book');
  keep()
 }

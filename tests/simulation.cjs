@@ -1,4 +1,4 @@
-const fs=require("fs"),vm=require("vm");let scriptTxt=['engine','catalog','world','directory','candidates','guests','producer','life','childhood','traits','intime'].map(name=>fs.readFileSync(name+".js","utf8")).join('\n');
+const fs=require("fs"),vm=require("vm");let scriptTxt=['engine','catalog','world','directory','candidates','guests','producer','life','childhood','traits','intime','parcours','entourage','coulisses','quotidien'].map(name=>fs.readFileSync(name+".js","utf8")).join('\n');
 vm.runInThisContext("const document={addEventListener(){}},readData=(key,b)=>b,storeData=()=>{};"+scriptTxt+`
 let tests=0,fans=0,passed=0;
 function sanity(){

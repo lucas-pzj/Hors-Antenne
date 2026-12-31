@@ -67,7 +67,7 @@ function journal(){
    html+='<p>'+(a.mark?I(a.mark,17):'')+esc(shownLog(a))+'</p>'+diff(shownChanges(a))
   }html+='</div>'
  }
- return '<main class="journal"><div class="journalHead">'+button('calendar',dateAt(L.m),'date')+button('archive','Ma vie '+I('book',16),'journalTitle')+'</div><div class="scroll" tabindex="0" aria-label="Journal de vie"><div class="timeline">'+html+'</div>'+promptBox()+'</div></main>'
+ return '<main class="journal"><div class="journalHead">'+button('calendar',dateAt(L.m),'date')+button('archive','Ma vie '+I('book',16),'journalTitle')+'</div>'+projectNav()+'<div class="scroll" tabindex="0" aria-label="Journal de vie"><div class="timeline">'+html+'</div>'+promptBox()+'</div></main>'
 }
 function draw(){
  document.documentElement.classList.toggle('big',big);
@@ -80,7 +80,7 @@ function closeDraw(){exitPop();draw()}
 function career(){
  let on=L.turn;
  popup("Carrière",scoutButton()+(!L.closed?(on?action("scene","Reprendre le tournage","career")+menu('mission','Objectif et règles','flag')+menu('quit','Quitter le tournage','close'):action("roles","Voir les castings","career")):'')+
- '<h3>Mon parcours</h3>'+sub(fr(L.seasons.length)+' saisons · '+L.seasons.filter(s=>s.win).length+' réussies · '+euro(L.bank)+' de gains TV')+
+ menu('work','Travail et entreprises','money',workLine())+menu('projects','Études et projets','flag','Débloquer des métiers et préparer mes castings')+'<h3>Mon parcours</h3>'+sub(fr(L.seasons.length)+' saisons · '+L.seasons.filter(s=>s.win).length+' réussies · '+euro(L.bank)+' de gains TV')+
  (L.seasons.map((s,i)=>menu("season-"+i,esc(s.name),s.win?'crown':'clap',esc(s.region)+' · '+roles[s.role][0]+' · '+euro(s.pay))).reverse().join('')||sub("Ta première saison t’attend."))+menu('money','Job et logement','money',jobs[L.job][0]+' · '+houses[L.home][0]),"career")
 }
 function chooseRole(){
@@ -93,7 +93,7 @@ function catalogue(){
 }
 function setupPage(){
  let x=formats[show];
- popup("Dossier · 1/4",'<div class="cover">'+photo(show)+'</div><h3 class="showName" dir="auto">'+esc(x.name)+'</h3>'+sub(countryBadge(x)+' '+esc(regionText(x))+' · '+roles[role][0])+'<p>'+esc(x.brief[role])+'</p><h3>Ton approche</h3>'+tuning[role].map(([t,d],i)=>menu('bias-'+i,t,i===bias?'check':'star',d.replace("Ta deuxième jauge gagne 12 points.",x.names[1]+" +12."),'aria-pressed="'+(i===bias)+'"')).join('')+action('apply','Envoyer mon dossier','clap'),"clap","shows")
+ popup("Dossier · 1/4",'<div class="cover">'+photo(show)+'</div><h3 class="showName" dir="auto">'+esc(x.name)+'</h3>'+sub(countryBadge(x)+' '+esc(regionText(x))+' · '+roles[role][0])+'<p>'+esc(x.brief[role])+'</p>'+(castingBoost()?sub('Bonus de parcours · +'+castingBoost()+' points de chances au casting'):'')+'<h3>Ton approche</h3>'+tuning[role].map(([t,d],i)=>menu('bias-'+i,t,i===bias?'check':'star',d.replace("Ta deuxième jauge gagne 12 points.",x.names[1]+" +12."),'aria-pressed="'+(i===bias)+'"')).join('')+action('apply','Envoyer mon dossier','clap'),"clap","shows")
 }
 function mission(){
  let g=L.turn,x=formats[g.show],b=g.show>=4?worldMission(g):x.brief[g.role];
@@ -107,11 +107,11 @@ function scenePopup(){
  }).join('');
  let b='<div class="meta"><span>'+roles[g.role][0]+' · Épisode '+sceneN+' / '+script(g).length+'</span>'+button('mission','Objectif','return')+'</div><div class="score">'+stats+'</div><p class="rubric">'+esc(s.place)+'</p><h3 class="showName">'+esc(s.title)+'</h3>';
  if(reply)b+='<p><b>'+esc(s.label)+'</b></p><p>'+esc(s.reply)+'</p>'+diff([['Abonnés',s.gain],...g.links.map((n,i)=>[cast[i][0],n-s.before.links[i]]).filter(a=>a[1])])+social(g,s,g.log.length-1)+action('next',g.stop||!step(g)?'Voir le bilan':'Continuer');
- else b+='<p>'+esc(s.story)+'</p><div class="talk">'+avatar(s.person)+'<div><b>'+cast[s.person][0]+'</b><p>'+esc(s.line)+'</p></div></div>'+s.choices.map((o,i)=>button('choice-'+i,'<b class="letter">'+String.fromCharCode(i+65)+'</b><span>'+esc(o.label)+(o.m<0?'<small>'+(o.m+g.m<0?'Fonds insuffisants · ':'')+euro(o.m)+'</small>':'')+'</span>',"option",o.m+g.m<0?'disabled':'')).join('');
+ else b+=backstageLink(g)+'<p>'+esc(s.story)+'</p><div class="talk">'+avatar(s.person)+'<div><b>'+cast[s.person][0]+'</b><p>'+esc(s.line)+'</p></div></div>'+s.choices.map((o,i)=>button('choice-'+i,'<b class="letter">'+String.fromCharCode(i+65)+'</b><span>'+esc(o.label)+(o.m<0?'<small>'+(o.m+g.m<0?'Fonds insuffisants · ':'')+euro(o.m)+'</small>':'')+'</span>',"option",o.m+g.m<0?'disabled':'')).join('');
  popup(x.name,b,'career')
 }
 function report(s){
- popup(s.heading,'<h3>'+esc(s.name)+'</h3>'+sub(esc(s.detail))+'<div class="payout">'+I("money",30)+' Gains TV · '+euro(s.pay)+'</div>'+action("close","Retour à ma vie","journal"),s.win?'crown':'clap')
+ popup(s.heading,'<h3>'+esc(s.name)+'</h3>'+sub(esc(s.detail))+'<div class="payout">'+I("money",30)+' Gains TV · '+euro(s.pay)+'</div>'+episodeHistory(s)+action("close","Retour à ma vie","journal"),s.win?'crown':'clap')
 }
 
 let choices=[],draft,editing=false;
@@ -137,14 +137,14 @@ function menuActions(title,icon,intro,tasks,back=''){
 }
 function ties(){
  const rows=people.map(([n,d],i)=>!L.known&&i<6?'':button("contact-"+i,avatar(i)+'<span><b>'+n+(L.partner===i?' ♥':'')+'</b><small>'+esc(d.split(' · ')[0])+' · '+npcAge(i)+' ans</small>'+bar(L.contacts[i],L.contacts[i]<40?'joy':'rep')+'</span><b>'+L.contacts[i]+'</b>',"option")).reverse().join('');
- popup("Relations",adultMenu()+sub(L.partner===-1?"Célibataire":"En couple avec "+people[L.partner][0])+rows+(!L.known?sub("Ton premier tournage élargira ton cercle."):''),"relation")
+ popup("Relations",menu('household','Mon foyer','team',familyInfo())+adultMenu()+sub(L.partner===-1?"Célibataire":"En couple avec "+people[L.partner][0])+rows+(!L.known?sub("Ton premier tournage élargira ton cercle."):''),"relation")
 }
-function contact(i){let n=people[i];menuActions(n[0],"relation",'<div class="talk">'+avatar(i)+'<div>'+esc(n[1].split(' · ')[0])+' · '+npcAge(i)+' ans'+(L.partner===i?' · En couple':'')+'<p>Affinité · '+L.contacts[i]+' / 100</p></div></div>'+contactDetails(i),relationship(i),'relation')}
+function contact(i){let n=people[i];menuActions(n[0],"relation",'<div class="talk">'+avatar(i)+'<div>'+esc(n[1].split(' · ')[0])+' · '+npcAge(i)+' ans'+(L.partner===i?' · En couple':'')+'<p>Affinité · '+L.contacts[i]+' / 100</p></div></div>'+contactDetails(i)+sub('Projet de '+n[0]+' · '+(ambitions[i][1+(pathData().npc[i]||0)]||'Tous ses objectifs sont réalisés.')),relationship(i),'relation')}
 function finance(){
  let j=jobs[L.job],h=houses[L.home];
- popup("Job et logement",sub("Solde actuel · "+euro(L.money))+'<p>Chaque mois, tu touches '+euro(j[1])+' et tu dépenses '+euro(h[1])+'. Si tu passes à découvert, ton bonheur baisse.</p><h3>Mon job</h3>'+jobs.map(([name,pay,energy,min],i)=>{
-  let low=min&&L.charm<min,locked=low||i===4&&!L.seasons.length;
-  return menu('job-'+i,name,L.job===i?'check':'money',low?min+" de charisme requis":locked?"Termine une saison":euro(pay)+' / mois · '+energy+' énergie',locked||i===L.job?'disabled':'')
+ popup("Job et logement",sub("Solde actuel · "+euro(L.money))+'<p>Chaque mois, tu touches '+euro(salary())+' et tu dépenses '+euro(h[1]+familyCost())+' dont '+euro(familyCost())+' pour les enfants. Si tu passes à découvert, ton bonheur baisse.</p>'+menu('work','Ma progression et mes entreprises','career',workLine())+'<h3>Mon job</h3>'+jobs.map(([name,pay,energy,min],i)=>{
+  const locked=jobLock(i);
+  return menu('job-'+i,name,L.job===i?'check':'money',locked||euro(salary(i))+' / mois · '+energy+' énergie',locked||i===L.job?'disabled':'')
  }).join('')+'<h3>Mon logement</h3>'+sub("Un meilleur logement augmente ton bonheur mensuel.")+houses.map(([n,r],i)=>menu('rent-'+i,n,L.home===i?'check':'star',euro(r)+' de dépenses par mois',L.home===i?'disabled':'')).join(''),"money")
 }
 function eventPopup(){
@@ -152,7 +152,7 @@ function eventPopup(){
  popup(t,sub(dateAt(L.m))+'<p>'+esc(desc)+'</p>'+options.map(([txt,,e],i)=>menu('resolve-'+i,txt,null,e.money<0?euro(e.money):'',e.money<0&&L.money<-e.money?'disabled':'')).join(''),'event')
 }
 function lifePicker(){
- popup("Mes vies",action("new","Nouvelle vie","plus")+menu('stats','Ma fiche','star','120 caractéristiques et ateliers')+(!L.closed||adultOn()?adultMenu():'')+sub("Sauvegarde automatique dans ce navigateur. Tu peux reprendre chacune de tes vies.")+
+ popup("Mes vies",action("new","Nouvelle vie","plus")+menu('stats','Ma fiche','star','120 caractéristiques et ateliers')+(!L.closed||adultOn()?adultMenu():'')+(L.lineage?sub('Ma lignée · '+L.lineage.map(v=>esc(v.name)+' et '+esc(v.other)).join(' → ')+' → '+esc(L.name)):'')+sub("Sauvegarde automatique dans ce navigateur. Tu peux reprendre chacune de tes vies.")+
  lives.map((v,i)=>button("load-"+i,childPortrait(v)+'<span><b>'+esc(v.name)+(v.id===L.id?' · En cours':'')+'</b><small>'+dateAt(v.m,v)+' · '+yearsText(v.startAge+Math.floor(v.m/12))+(v.startAge+Math.floor(v.m/12)<18?'':' · '+fr(v.fans)+' abonnés')+(v.closed?' · Retraite':'')+'</small></span>','option')).join('')+
  (list.length?'<h3>Parties de la première version</h3>'+sub("Reprendre une ancienne partie crée une vie et conserve la sauvegarde d’origine.")+list.map((v,i)=>menu('old-'+i,esc(v.name)+' · '+esc(formats[v.show].name),'clap',roles[v.role][0]+' · Saison '+v.season+(v.ending?' · Terminée':''))).join(''):'')+(!L.closed&&!young()?menu('retire','Prendre ma retraite','flag','Terminer cette vie et garder mon journal'):'')+'<a class="galleryLink" href="portraits.html">'+I('team',22)+'Comparer les styles de personnages'+I('arrow',18)+'</a>'+menu('guide','Règles et réglages','help'),"save")
 }
@@ -174,7 +174,7 @@ function importOld(i){
  keep();closeDraw();if(L.turn)scenePopup()
 }
 function guide(){
- popup("Comment jouer ?",'<h3>De la naissance à 18 ans</h3><p>Chaque activité a son propre compteur. Tu peux par exemple faire trois siestes et explorer les sons trois fois dans le même mois. Le bouton + 1 mois fait passer le temps. Tu peux aussi aller au prochain anniversaire en faisant le choix de fin d’année. Touche Ma fiche pour accéder aux 120 caractéristiques. Les ateliers commencent à 6 ans. Tes amitiés, ton argent et tes souvenirs te suivent.</p><h3>À partir de 18 ans</h3><p>Tu peux toujours faire chaque activité trois fois par mois, si tu as assez d’énergie et d’argent. Les compteurs repartent à zéro au changement de mois. Touche la date pour voir le détail. Les événements demandent une réponse. Tu peux les rouvrir dans ton journal.</p><h3>Télé-réalité</h3><p>Choisis ton rôle et ton émission dans Carrière. Après le dossier, passe l’entretien, présente une vidéo et négocie le contrat. Deux épisodes de tournage font passer un mois. Une fin de saison entame le mois suivant. Les gains sont versés au bilan.</p><p>Ton charisme favorise le public. Ton bonheur, ton énergie et ta réputation modifient la deuxième jauge de départ. La confiance de tes proches évolue avec tes choix. Un couple s’éloigne si tu ne lui consacres pas de temps.</p><h3>Ma vie</h3><p>Touche le crayon pour changer de profil. Tu peux vivre de ton job ou signer des placements de produit dès 1 000 abonnés et 30 de réputation. Les montants, contrats et personnages sont fictifs.</p>'+button("font",big?"Texte standard":"Agrandir le texte","secondary")+catalogueCredits(),'help')
+ popup("Comment jouer ?",'<h3>Projets et messages</h3><p>Un projet se joue en trois étapes espacées d’un mois. Tu peux en préparer plusieurs en parallèle. Les séances et tes souvenirs améliorent tes résultats. La méthode favorise les revenus, l’audace attire des abonnés. Ouvre tes messages pour choisir ta réponse et découvrir les conséquences plus tard.</p><h3>Ma vie adulte</h3><p>Dans Réseaux, Ma chaîne te permet de choisir ton style et de signer des campagnes. Dans Carrière, tes missions et ton ancienneté débloquent des promotions. Tu peux aussi ouvrir une entreprise après le projet associé. Dans Relations, Mon foyer permet de construire une famille et de jouer la génération suivante dans une autre sauvegarde. En tournage, les Coulisses te donnent un choix facultatif par épisode.</p><h3>De la naissance à 18 ans</h3><p>Chaque activité a son propre compteur. Dès 6 ans, ouvre École puis Mon bulletin pour réviser. Tu peux par exemple faire trois siestes et explorer les sons trois fois dans le même mois. Le bouton + 1 mois fait passer le temps. Tu peux aussi aller au prochain anniversaire en faisant le choix de fin d’année. Touche Ma fiche pour accéder aux 120 caractéristiques. Les ateliers commencent à 6 ans. Tes amitiés, ton argent et tes souvenirs te suivent.</p><h3>À partir de 18 ans</h3><p>Tu peux toujours faire chaque activité trois fois par mois, si tu as assez d’énergie et d’argent. Les compteurs repartent à zéro au changement de mois. Touche la date pour voir le détail. Les événements demandent une réponse. Tu peux les rouvrir dans ton journal.</p><h3>Télé-réalité</h3><p>Choisis ton rôle et ton émission dans Carrière. Après le dossier, passe l’entretien, présente une vidéo et négocie le contrat. Deux épisodes de tournage font passer un mois. Une fin de saison entame le mois suivant. Les gains sont versés au bilan.</p><p>Ton charisme favorise le public. Ton bonheur, ton énergie et ta réputation modifient la deuxième jauge de départ. La confiance de tes proches évolue avec tes choix. Un couple s’éloigne si tu ne lui consacres pas de temps.</p><h3>Ma vie</h3><p>Touche le crayon pour changer de profil. Tu peux vivre de ton job ou signer des placements de produit dès 1 000 abonnés et 30 de réputation. Les montants, contrats et personnages sont fictifs.</p>'+button("font",big?"Texte standard":"Agrandir le texte","secondary")+catalogueCredits(),'help')
 }
 function move(){
  if(L.closed)return editLife(false);
@@ -183,6 +183,16 @@ function move(){
  draw();eventPopup()
 }
 function clickAction(a,i,b){
+ if(!L.closed&&a==='school')return schoolPage();
+ if(!L.closed&&a==='task'&&young()&&choices[i]?.school){
+  if(!reason(choices[i])){doAction(choices[i]);closeDraw()}return
+ }
+ if(!L.closed&&!young()){
+  if(a==='media')return mediaPage();
+  if(a==='style'||a==='brand')return mediaClick(a,i);
+  if(a==='recover')return menuActions('Santé et repos','star',sub('Santé '+dataD().health+' % · Stress '+dataD().stress+' % · Énergie '+L.power+' %'),recoveryTasks(),'hobby')
+ }
+ if(projectActions.includes(a))return L.closed?undefined:projectClicks(a,i);
  switch(a){
  case 'stats':return dCard();
  case 'domain':return groupCard(i);
@@ -236,14 +246,14 @@ function clickAction(a,i,b){
  case 'next':{let end=advanceTV();draw();return end?report(L.seasons.at(-1)):scenePopup()}
  case 'quit':return popup("Arrêter la saison ?",sub("Tu gardes tes abonnés. Le cachet de cette saison est perdu et ta réputation baisse de cinq points.")+action('drop','Quitter la saison','flag')+button('scene','Continuer le tournage','secondary'),'flag');
  case 'drop':record("J’ai quitté "+formats[L.turn.show].name+" avant la fin.",change({rep:-5}));L.turn=null;monthly(true);return closeDraw();
- case 'network':return menuActions('Réseaux','network',sub(fr(L.fans)+' abonnés · '+(L.fans>=1000?'Tarif proposé '+euro(partnerFee()):'Premier partenariat à 1 000 abonnés'))+(adultOn()?menu('studio','Création privée · 18+','network','OnlyFans et MYM · Simulation'):adultMenu()),socialActions());
- case 'hobby':return menuActions("Activités","hobby",menu("stats","Ateliers et compétences","star","Ma fiche personnelle")+menu("money","Job et logement","money",jobs[L.job][0]+' · '+houses[L.home][0]),activities());
+ case 'network':return menuActions('Réseaux','network',menu('media','Ma chaîne et mes contrats','screen',networkStyles[mediaState().style][0]+(mediaState().contract?' · Campagne en cours':' · Marques et statistiques'))+sub(fr(L.fans)+' abonnés · '+(L.fans>=1000?'Tarif proposé '+euro(partnerFee()):'Premier partenariat à 1 000 abonnés'))+(adultOn()?menu('studio','Création privée · 18+','network','OnlyFans et MYM · Simulation'):adultMenu()),socialActions());
+ case 'hobby':return menuActions("Activités","hobby",menu('recover','Santé et repos','star','Santé '+dataD().health+' % · Stress '+dataD().stress+' %')+menu("stats","Ateliers et compétences","star","Ma fiche personnelle")+menu("money","Job et logement","money",jobs[L.job][0]+' · '+houses[L.home][0]),activities());
  case 'relation':return ties();
  case 'contact':return contact(i);
  case 'memory':return memoryCard(i);
- case 'task':if(!reason(choices[i])){doAction(choices[i]);closeDraw()}return;
+ case 'task':if(choices[i]&&!reason(choices[i])){doAction(choices[i]);closeDraw()}return;
  case 'money':return finance();
- case 'job':L.job=i;record("Mon emploi du temps change. "+jobs[i][0]+" · "+euro(jobs[i][1])+" par mois.");keep();return closeDraw();
+ case 'job':if(jobLock(i)||i===L.job)return;L.job=i;record("Mon emploi du temps change. "+jobs[i][0]+" · "+euro(salary(i))+" par mois.");keep();return closeDraw();
  case 'rent':L.home=i;record("Je déménage ! "+houses[i][0]+" · "+euro(houses[i][1])+" par mois.");keep();return closeDraw();
  case 'event':return eventPopup();
  case 'resolve':resolveEvent(i);return closeDraw()
@@ -253,7 +263,7 @@ let lastTap=0,lastAction='';
 document.addEventListener("click",ev=>{
  let b=ev.target.closest('button[data-act]');if(!b||b.disabled||!b.isConnected)return;
  const [a,v]=b.dataset.act.split('-');
- if(ev.detail&&['start','choice','next','month','resolve','task','birthday','kidtask','train','privatepost','answer'].includes(a)){if(lastAction===a&&Date.now()-lastTap<245)return;lastTap=Date.now();lastAction=a}
+ if(ev.detail&&['start','choice','next','month','resolve','task','birthday','kidtask','train','privatepost','answer','route','rehearse','textback','behind','expand'].includes(a)){if(lastAction===a&&Date.now()-lastTap<245)return;lastTap=Date.now();lastAction=a}
  if(a!=='audio')fx(a==='month'||a==='start');
  clickAction(a,Number(v),b)
 });

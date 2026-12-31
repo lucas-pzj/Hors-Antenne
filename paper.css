@@ -230,3 +230,21 @@ input{margin-bottom:13px}
 @media(min-width:700px){.meter{font-size:.87rem;grid-template-columns:6rem 2.5rem 1fr;gap:8px}.meter .bar{grid-column:auto;height:8px}.meters{gap:9px 36px}}
 @media(max-height:700px){.meters{gap:5px 16px;padding-block:2px 6px}.meter{font-size:.73rem}}
 @media(max-width:355px){.meter{font-size:.71rem}.meters{column-gap:13px}.domain{font-size:.79rem}}
+
+/* V8 · raccourcis du journal et récits en plusieurs épisodes */
+.journeyNav{display:flex;gap:8px;padding:0 var(--pad) 7px}
+.journeyNav button{flex:1;min-width:0;gap:6px;border-radius:10px;font-size:.86rem;min-height:36px}
+.projects,.wing{background:#eaf1ff;color:#1748bc}
+.letters{background:#f0edff;color:#583dad}
+.letters strong,.projects i{display:grid;place-items:center;background:#6342ce;border-radius:50%;font-size:.72rem;color:white;width:19px;height:19px}
+.projects i{height:8px;width:8px;background:#1564dd}
+.vBanner{background:linear-gradient(110deg,#133b9d,#365eee);color:white;padding:16px 18px;border-radius:16px;line-height:1.4;margin-bottom:12px}
+.vBanner .bar{margin-top:10px;height:7px;background:#ffffff45}
+#bodyModal .vBanner p{font-size:.9rem;margin:6px 0 0}
+.bubble{margin:12px 10% 12px 0;padding:13px 15px;border-radius:17px 17px 17px 4px;background:#eef2fa;color:#192f56}
+.bubble.mine{background:#154ada;color:white;border-radius:17px 17px 4px 17px;margin:12px 0 12px 10%}
+.wing{display:flex;width:100%;margin-block:10px;padding:10px;border-radius:12px;font-size:.88rem}
+.replay{border-bottom:var(--edge);padding-block:10px}
+.replay summary{cursor:pointer;font-weight:700;color:var(--blue);padding-block:6px}
+@media(max-height:700px){.journeyNav{padding-bottom:2px}.journeyNav button{min-height:32px}}
+@media(max-height:500px){#app{min-height:530px}body:not(.locked){overflow:auto}}

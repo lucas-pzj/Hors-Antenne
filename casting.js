@@ -58,7 +58,7 @@ function castingClick(a,i){
  if(a==='audition'){
   const reel=reels[i];if(!reel)return;
   const reelScore=(skill(reel[1])+skill(reel[2]))/2;
-  const chance=clamp(Math.round(12+showAptitude()*.48+c.interview*.38+reelScore*.35+coreValue('fame')*.12+(c.invited?30:0)),15,98);
+  const chance=clamp(Math.round(12+castingBoost()+showAptitude()*.48+c.interview*.38+reelScore*.35+coreValue('fame')*.12+(c.invited?30:0)),15,98);
   const drawNumber=rollIdentity(L.id+'casting'+key+':'+L.m)(100);
   if(drawNumber>=chance&&!c.invited){
    application=null;d.tried[key]=L.m;

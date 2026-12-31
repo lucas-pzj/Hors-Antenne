@@ -20,6 +20,8 @@ function record(txt,changes=[],mark=''){
  L.history.push({m:L.m,txt,changes,mark});
 }
 function keep(){
+ if(!young())checkUnion();
+ if(!L.closed&&pathData().sent===undefined)sendMail();
  L.modified=Date.now();lives=[L,...lives.filter(x=>x.id!==L.id)];storeData("lives",lives);
 }
 function resume(v){
@@ -68,22 +70,27 @@ function doAction(a){
  if(a.cost)L.used.push(a.title);
  const d=change(a.e);d.push(...practice(a));
  const extra=(a.fn?.()||'')+(a.tag!==undefined?' '+learnFriend(a.tag,a):'');
- record(a.txt+(extra?' '+extra:''),d);
+ record(activityText(a)+(extra?' '+extra:''),d);
+ if(a.post!==undefined)mediaProgress(a);
  milestones();keep()
+}
+function applyPending(){
+ const fallout=L.due.filter(s=>s.at<=L.m);L.due=L.due.filter(s=>s.at>L.m);
+ for(let f of fallout)record(f.txt,change(f.e),'book')
 }
 function monthly(inShow=false){
  if(young())return;
  L.m++;L.used=[];
- const j=jobs[L.job],rent=houses[L.home][1],pay=j[1]-rent;
+ const j=jobs[L.job],rent=houses[L.home][1],pay=salary()-rent-familyCost();
  const loss=L.fans>2500?Math.floor(L.fans*.006):0;
  let low=L.money+pay<0;
  const diff=change({money:pay,power:24+Math.round(skill(1)/5)-j[2],joy:low?-6:L.home-1,fans:inShow?0:-loss});
- const fallout=L.due.filter(s=>s.at<=L.m);L.due=L.due.filter(s=>s.at>L.m);
+
  let title=L.m%12===0?"Aujourd’hui, j’ai "+age()+" ans ! ":"";
  let spend=pay>=0?"Il me reste "+euro(pay)+" après mes dépenses du mois.":"J’ai dépensé "+euro(-pay)+" de plus que mes revenus.";
  record(title+(inShow?'Le tournage avance. ':'')+spend+(low?" Mon compte est à découvert.":""),diff,L.m%12===0?'cake':'');
  if(L.m%12===0){record("Pour mon anniversaire, mes proches ont fait une cagnotte.",change({money:100,joy:5}));}
- for(let f of fallout)record(f.txt,change(f.e),'book');
+ applyPending();pathMonth();entourageMonth();householdMonth();workMonth();businessMonth();mediaProgress({});
  lifestyle(inShow);socialMonth();studioPay();
  if(!inShow){
   if(L.m%5===0&&L.seasons.length){const last=L.seasons.at(-1);record("Une ancienne séquence de "+last.name+" tourne à nouveau.",change({fans:last.win?540:110,rep:last.win?3:1}))}
@@ -106,7 +113,7 @@ function relationship(i){
    arr.push(act("Proposer un rendez-vous amoureux",yes?n+" a accepté. On a décidé de se mettre ensemble !":n+" préfère qu’on reste amis.",{[k]:yes?8:-6,joy:yes?14:-5},1,()=>{if(yes)L.partner=i}))
   }
  }
- return arr.map(a=>{let fn=a.fn;a.fn=()=>{fn?.();if(L.partner===i)L.dates=[L.m]};a.tag=i;return a})
+ return arr.map(a=>{let fn=a.fn;a.fn=()=>{fn?.();if(L.partner===i)L.dates=[L.m]};a.tag=i;return a}).concat(helpFriend(i))
 }
 function activities(){
  return [
@@ -117,15 +124,15 @@ function activities(){
  act("Aider une association","Une journée à distribuer des repas. J’ai promis de revenir.",{power:-12,rep:7,joy:6}),
  act("Organiser une soirée","J’ai réuni toute la bande. Sam a fait le DJ avec son portable à 3 %.",{money:-120,power:-15,joy:15,'@7':9,'@6':9,charm:4})]
 }
-function partnerFee(){return Math.round((100+L.fans*.022)*(.65+skill(90)/200+meanGroup(9)/500))}
+function partnerFee(){return Math.round((100+L.fans*.022)*(.65+skill(90)/200+meanGroup(9)/500)*networkStyles[mediaState().style][3])}
 function socialActions(){
- const base=Math.round((50+L.charm*2+L.fans*.018/(1+L.fans/150000)+L.rep)*(.65+meanGroup(8)/125)),sponsor=L.fans>=1000,fee=partnerFee();
+ const base=Math.round(reachMultiplier()*(50+L.charm*2+L.fans*.018/(1+L.fans/150000)+L.rep)*(.65+meanGroup(8)/125)),sponsor=L.fans>=1000,fee=partnerFee();
  return [
- act("Poster une vidéo","J’ai publié les coulisses de ma journée.",{power:-8,fans:base,charm:1},1,()=>{if(Math.random()<.22)schedule(1,"Ma vidéo a fini dans les recommandations.",{fans:base*4,rep:3})}),
+ act("Poster une vidéo","J’ai publié les coulisses de ma journée.",{power:-8,fans:base,charm:1,rep:mediaState().style===1?-2:0},1,()=>{if(Math.random()<.22)schedule(1,"Ma vidéo a fini dans les recommandations.",{fans:base*4,rep:3})}),
  act("Faire un direct","J’ai répondu aux questions sans filtre. On m’a même demandé la marque de mon canapé.",{power:-14,fans:Math.round(base*1.35),rep:4,joy:3}),
  act("Lancer une polémique","Mon coup de gueule a fait le tour des réseaux. Le téléphone de mon agent n’arrête plus de sonner.",{power:-10,fans:base*3,rep:-12,joy:-4},1,()=>schedule(2,"Une marque vient de ressortir mon coup de gueule. Le contrat tombe à l’eau.",{rep:-5,joy:-4})),
  Object.assign(act("Placement de produit","J’ai tourné une pub pour des écouteurs. La marque a payé ce matin.",{money:fee,rep:-4,power:-5,fans:-Math.round(L.fans*.015)}),{lock:!sponsor?'1 000 abonnés requis':L.rep<30?'30 de réputation requis':''}),
- act("Préparer une série de vidéos","J’ai réservé un petit studio pour tourner trois épisodes à la suite.",{money:-140,power:-12},1,()=>{for(let n=1;n<4;n++)schedule(n,"L’épisode "+n+" de ma mini-série vient de sortir.",{fans:base+n*75,rep:2})})]
+ act("Préparer une série de vidéos","J’ai réservé un petit studio pour tourner trois épisodes à la suite.",{money:-140,power:-12},1,()=>{for(let n=1;n<4;n++)schedule(n,"L’épisode "+n+" de ma mini-série vient de sortir.",{fans:base+n*75,rep:2})})].map((a,i)=>Object.assign(a,{post:i}))
 }
 
 // Chaque rencontre reste en mémoire tant que la décision n’a pas été prise.
@@ -153,6 +160,7 @@ function specialEvents(){
  const love=people[L.partner]?.[0]||'Mon amour',latest=L.seasons.at(-1),em=latest?.name||"la télé",h=L.city;
  let events=[];
  const add=(when,...event)=>{if(when&&!L.seen.includes(event[0]))events.push(event)};
+ personalEvents(add);
  add(L.partner>=0,"Ça reste entre nous ?","Un photographe vous a vus ensemble à "+h+". "+love+" veut décider à deux avant que la photo ne circule.",
  ["Officialiser en couple","On a posté notre première photo ensemble.",{fans:1300,joy:10,['@'+L.partner]:8}],
  ["Garder notre vie privée","On garde cette histoire pour nous. On a même éteint nos téléphones.",{rep:5,['@'+L.partner]:15}],
@@ -207,7 +215,7 @@ function resolveEvent(i){
  L.inbox=null;if(o[3])schedule(...o[3]);record(o[1],change(o[2]),'event');milestones();keep()
 }
 function startTV(fee=0){
- if(young())return;
+ if(young()||L.closed||L.turn)return;
  let t=start(role,show,L.name,bias,{season:L.tvCount,follow:L.fans,bank:L.bank});
  t.p=clamp(t.p+Math.round((L.charm-50)/6+(showAptitude()-45)/4));t.t=clamp(t.t+Math.round((L.rep+L.power+L.joy-180)/8+(skill(78)-50-dataD().stress)/10));
  t.links=t.links.map((n,i)=>clamp(L.contacts[i]+n-50));L.contacts.splice(0,6,...t.links);L.known=true;
@@ -221,12 +229,12 @@ function tvChoice(i){
  record(formats[g.show].name+" • "+line.title+" — "+line.reply,delta,"clap");milestones();keep()
 }
 function advanceTV(){
- let g=L.turn;advance(g);
+ let g=L.turn;if(!g||g.stage!=='reply')return;advance(g);
  if(g.log.length%2===0||g.ending)monthly(true);
  if(g.ending){
   let e=g.ending,x=formats[g.show];L.bank=g.bank;
   if(g.contractFee){e.pay+=g.contractFee;L.bank+=g.contractFee;e.detail+=' Forfait de présence inclus · '+g.contractFee+' €.'}
-  L.seasons.push({name:x.name,region:regionText(x),role:g.role,m:L.m,...e});
+  L.seasons.push({name:x.name,region:regionText(x),role:g.role,m:L.m,episodes:archiveSeason(g),...e});
   record(e.heading+" — "+e.detail,change({money:e.pay,rep:e.win?10:-3,joy:e.win?15:-6,charm:3}),e.win?'crown':'clap');L.turn=null;
   schedule(1,"Les rediffusions de "+x.name+" m’ont ramené du monde.",{fans:e.win?800:180});
  }

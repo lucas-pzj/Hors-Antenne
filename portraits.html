@@ -7,6 +7,7 @@
 <title>Hors Antenne · Les personnages</title>
 <link rel="icon" href="img/logo.webp" type="image/webp">
 <link rel="preload" href="img/portraits.webp" as="image">
+<link rel="preload" href="img/portraits-plus.webp" as="image">
 <link rel="stylesheet" href="paper.css?v=5">
 <style>
 body{max-width:820px;margin:auto;background:white;min-height:100dvh;box-shadow:0 12px 60px #0e306812;--pad:clamp(15px,4vw,36px)}
@@ -41,6 +42,13 @@ main>a{display:flex;text-decoration:none;margin-top:10px}
 @media(min-width:700px){#rows{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}section+section{border:0}.hero.artwork{width:65px;height:65px}}
 @media(max-width:480px){.top small{display:none}.top a{font-size:.85rem}.top{padding-block:3px}.compare button{border-radius:14px}section{padding:12px 0}main{padding-top:14px}}
 @media(max-width:355px){.top a span,.preview svg{display:none}.who h2{font-size:1rem}}
+.artwork.second{background-image:url(img/portraits-plus.webp)}
+.jumps{display:flex;gap:10px;margin:12px 0 2px}
+.jumps a{padding:10px 12px;border-radius:11px;background:#eef3ff;color:#1547bd;font-size:.86rem;text-decoration:none;font-weight:bold}
+.jumps a:last-child{background:var(--blue);color:white}
+section{scroll-margin-top:155px}
+h3 small{font-size:.68rem;color:#006341;background:#d9f9e9;padding:4px 7px;border-radius:6px;letter-spacing:.015em}
+@media(max-width:370px){.jumps a{padding:10px 8px;font-size:.8rem}h3{font-size:.98rem}}
 </style>
 </head>
 <body>
@@ -55,20 +63,22 @@ main>a{display:flex;text-decoration:none;margin-top:10px}
 <main>
 <h2>Quel style pour les persos ?</h2>
 <p>Touche un portrait pour le voir dans le bandeau bleu. Compare Alex bébé, à 8 ans et à 21 ans, puis Nina à 22 ans.</p>
+<div class="jumps"><a href="#premiers">Styles 1 à 4</a><a href="#nouveaux">Nouveautés · 5 à 8</a></div>
 <div id="rows"></div>
 <p>Cet aperçu ne modifie pas ta partie.</p>
 <a class="primary" href="./">Retour au jeu</a>
 </main>
 <dialog id="viewer" aria-labelledby="caption"><div id="large" class="artwork"></div><h2 id="caption"></h2><div class="dialogControls"><button class="round" id="prev" aria-label="Style précédent">←</button><button class="primary" id="done">Fermer</button><button class="round" id="next" aria-label="Style suivant">→</button></div></dialog>
 <script>
-const styles=['Dessin minimaliste','Anime','3D stylisée','Portrait peint'];
+const styles=['Dessin minimaliste','Anime','3D stylisée','Portrait peint','Pixel art','BD pop art','Marionnettes en laine','Photo réaliste'];
 const names=['Alex, bébé','Alex, 8 ans','Alex, 21 ans','Nina, 22 ans'];
 const el=id=>document.getElementById(id);
-const position=(r,c)=>[c*100/3+'%',r*100/3+'%'].join(' ');
+const position=(r,c)=>[c*100/3+'%',(r%4)*100/3+'%'].join(' ');
 let row=0,col=2;
-el('rows').innerHTML=styles.map((s,r)=>'<section><h3><span>'+(r+1)+'</span>'+s+'</h3><div class="compare">'+names.map((n,c)=>'<button data-row="'+r+'" data-col="'+c+'" aria-label="'+s+', '+n+'"><span class="artwork" style="background-position:'+position(r,c)+'"></span></button>').join('')+'</div></section>').join('');
+el('rows').innerHTML=styles.map((s,r)=>'<section id="'+(r===0?'premiers':r===4?'nouveaux':'style-'+(r+1))+'"><h3><span>'+(r+1)+'</span>'+s+(r>=4?'<small>Nouveau</small>':'')+'</h3><div class="compare">'+names.map((n,c)=>'<button data-row="'+r+'" data-col="'+c+'" aria-label="'+s+', '+n+'"><span class="artwork'+(r>=4?' second':'')+'" style="background-position:'+position(r,c)+'"></span></button>').join('')+'</div></section>').join('');
 function choose(r,c){
  row=r;col=c;
+ for(const id of ['sample','large']) el(id).classList.toggle('second',r>=4);
  el('who').textContent=names[c];
  el('look').textContent=(r+1)+' · '+styles[r];
  el('sample').style.backgroundPosition=el('large').style.backgroundPosition=position(r,c);
@@ -77,11 +87,17 @@ function choose(r,c){
 }
 el('rows').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.row,+b.dataset.col)};
 el('sample').onclick=el('zoom').onclick=()=>el('viewer').showModal();
-el('prev').onclick=()=>choose((row+3)%4,col);
-el('next').onclick=()=>choose((row+1)%4,col);
+el('prev').onclick=()=>choose((row+styles.length-1)%styles.length,col);
+el('next').onclick=()=>choose((row+1)%styles.length,col);
 el('done').onclick=()=>el('viewer').close();
 el('viewer').addEventListener('keydown',e=>{if(e.key==='ArrowRight')el('next').click();if(e.key==='ArrowLeft')el('prev').click()});
-choose(0,2);
+function jump(){
+ const next=location.hash==='#nouveaux'?4:0;
+ choose(next,col);
+ if(location.hash==='#nouveaux'||location.hash==='#premiers')el(location.hash.slice(1)).scrollIntoView({block:'start'})
+}
+window.addEventListener('hashchange',jump);
+jump();
 </script>
 </body>
 </html>

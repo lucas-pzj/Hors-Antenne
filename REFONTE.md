@@ -4,17 +4,27 @@
 
 ## Ce qui est jouable
 
-**De la naissance à 5 ans.** L’aperçu se déroule en France de janvier 2026 à janvier 2031. Crée un personnage dès l’accueil ou passe par **Mes univers → Créer un univers**. Chaque univers garde son calendrier, ses proches et son journal. Le portrait change à trois ans.
+**De la naissance à la fin du collège.** La partie se déroule en France de janvier 2026 à juillet 2041. Crée un personnage dès l’accueil ou passe par **Mes univers → Créer un univers**. Chaque univers garde son calendrier, ses proches et son journal. Le portrait change à trois ans.
 
 - **Famille** — Choisis les prénoms et les âges des parents, leur secteur professionnel, leur manière d’éduquer, les talents familiaux, le budget du foyer et le prénom de mamie. Un prénom dans la case fratrie ajoute un enfant de trois ans de plus. Le modèle familial de cet aperçu repose sur deux parents et une grand-mère.
 - **Proches → Vie du foyer** — Retrouve les disponibilités, les changements de poste, les rituels et les souvenirs liés aux métiers. À partir du square, Sacha puis Inès entrent dans le cercle des proches. Les liens changent selon les décisions et le temps passé ensemble.
 - **Fiche** — Découvre les quatre aptitudes, les points de départ transmis par la famille, les points acquis et les courbes des relations. Cette transmission est une règle de jeu simplifiée. La génétique multigénérationnelle reste à développer.
-- **60 scènes** — Fais un choix chaque mois. La pratique et les aptitudes permettent de débloquer dix réponses supplémentaires marquées d’une étoile. Les 26 activités, réparties selon l’âge et l’entourage, ont chacune trois utilisations par mois. Il n’y a pas de jauge d’énergie.
-- **Journal** — Filtre les souvenirs par âge. Au cinquième anniversaire, retrouve les activités favorites, le solde de la tirelire et la conclusion du cahier de mamie.
+- **Les 60 premiers mois** — Fais un choix chaque mois. La pratique et les aptitudes permettent de débloquer dix réponses supplémentaires marquées d’une étoile. Les 26 activités, réparties selon l’âge et l’entourage, ont chacune trois utilisations par mois. Il n’y a pas de jauge d’énergie.
+- **Journal** — Filtre les souvenirs par âge. Les premières années se prolongent sur 126 nouvelles décisions jusqu’aux résultats du brevet.
 
-Les sauvegardes sont locales à ce navigateur. Au premier lancement sur la même adresse, Unwritten reprend les univers de l’aperçu de la première année en copiant les données. La V9 reste indépendante. Effacer les données du site efface aussi les parties locales. Le format des parties de test peut évoluer.
+### Du square au brevet
 
-Les pages suivantes décrivent le projet à terme. Les objectifs de taille et les parcours au-delà de cinq ans restent à réaliser.
+Le départ par défaut reste la naissance. Une nouvelle vie peut aussi commencer à 5 ans, au CP ou à la rentrée en sixième. Les mois précédents sont simulés dans cet univers et restent lisibles. Un départ en cours de scolarité ne touche pas aux autres parties.
+
+- **École** apparaît à 5 ans. De septembre du CP à juin de troisième, retrouve jusqu’à huit matières, 90 séries de notes mensuelles et 27 bulletins. En octobre, un professeur propose un défi à relever avant janvier. Deux révisions de la matière demandée dans un même mois suffisent.
+- **Activités** permet de réduire le stress et d’explorer les clubs. Choisis football, boxe éducative, théâtre, musique, sciences ou vidéo. Chaque technique dispose de trois séances par mois. Pour le rendez-vous de juin, il faut neuf séances depuis l’inscription ou le dernier bilan et avoir pratiqué les trois techniques au moins une fois. Changer d’atelier relance cette préparation. Les techniques déjà acquises sont conservées.
+- **Proches** donne accès aux six camarades au fil des rencontres. Passer du temps ensemble, se confier et lancer un défi ont des effets différents. Les liens et les acquis débloquent des options supplémentaires. Deux élections ont lieu en CM2 et en troisième.
+- **Fiche → Grandir** suit la taille simulée, la forme, le stress, la confiance et les projets. L’inscription au club et le changement de projet sont des réglages mensuels. Les activités conservent leurs compteurs indépendants.
+- En troisième, choisis un stage puis un vœu pour la suite. **Le brevet suit le barème fictif du jeu** avec 40 % de contrôle continu, 40 % d’épreuves et 20 % d’oral. Le seuil est de 10/20. Les notes sur 20 dès le CP, les calendriers et les pénalités sont des conventions de jeu.
+
+Les sauvegardes sont locales à ce navigateur. Au premier lancement sur la même adresse, Unwritten reprend les univers de l’aperçu des cinq premières années ou de la première année en copiant les données. La V9 reste indépendante. Effacer les données du site efface aussi les parties locales. Le format des parties de test peut évoluer.
+
+Les pages suivantes décrivent le projet à terme. Les objectifs de taille et les parcours au-delà de la troisième restent à réaliser.
 
 ## 1 • Une vie, un mois à la fois
 
@@ -89,7 +99,7 @@ Les étapes ci-dessous indiquent un ordre proposé. Chaque étape doit livrer un
 |---|---|---|
 | 0 · Aperçu disponible | Naissance → premier anniversaire | 6 144 suites de décisions se terminent. La quatrième utilisation échoue sans toucher aux autres compteurs. |
 | 1 · Enfance jouable | Premier foyer configurable, apprentissages et maternelle jusqu’à 5 ans. Étendre ensuite la généalogie et la création. | Modifier le métier d’un parent change un souvenir. Les univers restent indépendants. |
-| 2 · École | 6 à 17 ans, bulletin, amis, orientation, compétences | Une amitié, un conflit et une compétence peuvent survivre à un changement d’établissement. |
+| 2 · École | Primaire et collège jouables. Le lycée et les formations restent à développer. | Une amitié, un conflit et une compétence peuvent survivre à un changement d’établissement. |
 | 3 · Indépendance | Études, travail, premier logement, véhicule et compte bancaire | Un salaire, une absence et une réparation produisent un relevé vérifiable, même après reprise. |
 | 4 · Vie sociale | Sortie complète, relations, téléphone, conflit différé | Jouer les deux branches de la soirée de Lina. Vérifier ce que chaque témoin sait réellement. |
 | 5 · Médias | Premier format documenté, casting, tournage, diffusion, après-saison | Tester refus, élimination, victoire et saison sans participation du joueur. Comparer tournage et montage. |
@@ -97,4 +107,4 @@ Les étapes ci-dessous indiquent un ordre proposé. Chaque étape doit livrer un
 | 7 · Générations | Vieillissement, retraite, décès, patrimoine et descendance | Reprendre un enfant à son âge actuel. Recharger ne crée aucun doublon d’héritage. |
 | 8 · Extension | Pays, époques, autres métiers, rôles TV, sports, arts et institutions | Pour chaque ajout, suivre la provenance, tester les dates et distinguer l’historique de la fiction. |
 
-**Tests actuels.** Depuis la racine du dépôt, lancer `node tests/apercu.cjs` pour la première année d’origine, puis `node tests/unwritten.cjs` pour les 60 mois, les reprises de sauvegarde, les actions et les décisions. Ces tests vérifient le moteur avec des parties fictives. Ils ne couvrent pas toutes les combinaisons ni tous les appareils.
+**Tests actuels.** Depuis la racine du dépôt, lancer `node tests/apercu.cjs` pour la première année d’origine, puis `node tests/unwritten.cjs` pour les 60 mois, les reprises de sauvegarde, les actions et les décisions. Lancer ensuite `node tests/ecole.cjs` pour la campagne scolaire et `node tests/menus.cjs` pour simuler le rendu des menus en JavaScript. Ces tests vérifient le moteur avec des parties fictives. Ils ne couvrent pas toutes les combinaisons ni tous les appareils.

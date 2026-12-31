@@ -90,3 +90,12 @@ details{border-bottom:1px solid var(--line)}
 .years .selected{background:var(--ink);color:white}
 .info>b{font-size:clamp(.94rem,4vw,1.15rem)}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .16s ease-out}@keyframes up{from{transform:translateY(12px);opacity:.4}}}
+
+.schoolbar{display:flex;align-items:center;gap:10px;width:100%;padding:0 18px;background:#193455;color:white;font-size:.95rem;flex:none}
+.schoolbar svg:first-child{color:var(--lime)}
+.schoolbar span{flex:1;text-align:left}
+.startHint{margin:-5px 0 15px}
+.friend .face{width:44px;height:44px}
+.friend span:nth-child(2){flex:1}
+.row>b{white-space:nowrap}
+@media(max-height:700px){main:has(.schoolbar) .bar{margin-bottom:0}main:has(.schoolbar) .strip{min-height:36px}main:has(.schoolbar) .strip button{min-height:36px}main:has(.schoolbar) .schoolbar{min-height:38px}}

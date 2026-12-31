@@ -73,3 +73,20 @@ label{font-weight:bold;font-size:.92rem}
 @media(max-height:710px){.face{height:44px;width:44px}.bar{margin-bottom:0}header{padding-bottom:6px}.strip{min-height:40px}.metrics{padding:8px 14px;gap:6px 20px}nav{padding:4px 4px 6px}#journal{padding:10px 13px}.scene{padding:10px}.entry p,.scene p{font-size:.9rem}}
 @media(max-width:355px){.info>b,.cash{font-size:1rem}nav button{font-size:.68rem}nav .next{font-size:.95rem}.pics .face{width:47px;height:47px}}
 @media(orientation:landscape) and (hover:none) and (max-height:560px){body:after{content:"Tourne ton téléphone en mode portrait pour jouer.";position:fixed;inset:0;background:var(--ink);color:white;text-align:center;padding:20px;display:grid;place-items:center}body:has(dialog[open]) dialog{visibility:hidden}}
+.brand{font:700 1.15rem DM;letter-spacing:2.4px}
+.brand:before{border-radius:8px 0 8px 0;height:17px;width:10px;transform:rotate(18deg)}
+.chapter{margin-bottom:11px}
+.relative{margin:18px 0 12px}
+.relative .face{width:46px;height:46px}
+.relative b{overflow-wrap:anywhere;min-width:0}
+.progress{padding:10px 0;border-bottom:1px solid var(--line)}
+.progress .line{justify-content:space-between}
+.progress .track{margin:5px 0 2px}
+select{appearance:auto;display:block;width:100%;margin:5px 0 14px;padding:10px 9px;border:1px solid #aebfc6;border-radius:10px;background:white;font:16px DM;color:var(--ink)}
+summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;color:var(--teal)}
+details{border-bottom:1px solid var(--line)}
+.years{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.years button{padding:5px 10px;background:#edf6f6;border-radius:10px}
+.years .selected{background:var(--ink);color:white}
+.info>b{font-size:clamp(.94rem,4vw,1.15rem)}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .16s ease-out}@keyframes up{from{transform:translateY(12px);opacity:.4}}}

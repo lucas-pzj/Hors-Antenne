@@ -17,13 +17,17 @@ const btn=(a,t,c='',extra='')=>'<button type="button" class="'+c+'" data-a="'+a+
 const row=(a,t,sub,end=svg('arrow',18),disabled=false)=>btn(a,'<span>'+t+'<small>'+sub+'</small></span><em>'+end+'</em>','row',disabled?'disabled':'');
 const tip=t=>'<div class="tip">'+t+'</div>';
 const face=(i,adult=false)=>'<span class="face '+(adult?'adult':'')+'" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></span>';
-const key='ha.apercu.annee1.v1';
+const key='unwritten.enfance.v2';
+const G=Enfance;
+const portrait=w=>face(w.m<36?w.face:[4,5,6,11][w.face]);
+const oldKey='ha.apercu.annee1.v1';
 let data,available=true,pick=0,timer;
-try{data=JSON.parse(localStorage.getItem(key))}catch{available=false}
-if(!data?.worlds?.[data.current])data={current:0,worlds:[Annee.create()]};
+try{data=JSON.parse(localStorage.getItem(key)??localStorage.getItem(oldKey))}catch{available=false}
+if(!data?.worlds?.[data.current])data={current:0,worlds:[G.create()]};
+data.worlds.forEach(w=>G.upgrade(w));
 let s=data.worlds[data.current];
-const complete=()=>s.m===12, pending=()=>s.choices.length===s.m&&!complete();
-const date=m=>Annee.months[m%12]+' '+(2026+Math.floor(m/12)),age=m=>m===12?'1 an':m===0?'Naissance':m+' mois';
+const complete=()=>s.m>=60, pending=()=>s.choices.length===s.m&&!complete();
+const date=m=>Annee.months[m%12]+' '+(2026+Math.floor(m/12)),age=m=>m===0?'Naissance':m<12?m+' mois':Math.floor(m/12)+' an'+(m>=24?'s':'')+(m%12?' '+m%12+' mois':'');
 function save(){
   try{localStorage.setItem(key,JSON.stringify(data));available=true}catch{available=false}
 }
@@ -34,74 +38,121 @@ function panel(title,html){
   sheet.scrollTop=0;
 }
 function meter(i){
-  return '<span class="metric">'+Annee.stats[i]+'<strong>'+s.values[i]+' %</strong><span class="track"><span class="fill" style="--color:'+(['#099878','#e48622','#2678c9','#a25fb5'][i]||'#00766d')+';width:'+s.values[i]+'%"></span></span></span>';
+  return '<span class="metric">'+esc(G.who(s,i))+'<strong>'+s.values[i]+' %</strong><span class="track"><span class="fill" style="--color:'+(['#099878','#e48622','#2678c9','#a25fb5'][i]||'#00766d')+';width:'+s.values[i]+'%"></span></span></span>';
 }
 function entry(e,dated=false){
   return '<article class="entry">'+(dated?'<div class="tag">'+date(e.m)+'</div>':'')+'<h3>'+esc(e.title)+'</h3><p>'+esc(e.body)+'</p></article>';
 }
 function moment(){
-  const [title,desc,options]=Annee.scenes[s.m];
-  return '<div class="scene"><div class="tag">À toi de choisir</div><h2>'+title+'</h2><p>'+desc+'</p>'+options.map(([txt],i)=>btn('pick-'+i,txt+svg('arrow',17),'choice')).join('')+'</div>';
+  const [title,desc,options]=G.scene(s);
+  return '<div class="scene"><div class="tag">À toi de choisir</div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+options.map(([txt],i)=>btn('pick-'+i,(i===2&&s.m>=12?'★ ':'')+esc(txt)+svg('arrow',17),'choice')).join('')+'</div>';
 }
 function render(scroll=false){
   save();
   const recent=s.logs.filter(e=>e.m===s.m);
-  app.innerHTML='<header><div class="bar">'+btn('univers',svg('menu'),'','aria-label="Mes univers"')+'<div class="brand">HORS ANTENNE</div>'+btn('help',svg('help'),'','aria-label="Aide"')+'</div>'+
-  btn('profil',face(s.face)+'<span class="info"><b>'+esc(s.name)+' · '+age(s.m)+'</b><small>'+esc(s.city)+' · France</small></span><span class="cash">'+s.coins+' €<small>Tirelire</small></span>','identity')+'</header>'+
+  app.innerHTML='<header><div class="bar">'+btn('univers',svg('menu'),'','aria-label="Mes univers"')+'<div class="brand">UNWRITTEN</div>'+btn('help',svg('help'),'','aria-label="Aide"')+'</div>'+
+  btn('profil',portrait(s)+'<span class="info"><b>'+esc(s.name)+' · '+age(s.m)+'</b><small>'+esc(s.city)+' · France</small></span><span class="cash">'+s.coins+' €<small>Tirelire</small></span>','identity')+'</header>'+
   '<div class="strip"><b>'+svg('calendar',18)+date(s.m)+'</b>'+btn('univers',available?'Univers '+(data.current+1)+'  ›':'Sans sauvegarde')+'</div>'+
-  '<div id="journal">'+recent.map(e=>entry(e)).join('')+
-  (pending()?moment():complete()?btn('bilan','Voir le bilan de mon année','cta'):btn('loisirs','Explorer mes activités  →','more'))+
+  '<div id="journal">'+(s.m?'<div class="tag chapter">'+(s.m<12?'Premiers jours':s.m<36?'Petits pas':s.m<44?'Avant la rentrée':s.m<60?'Maternelle':'Fin du chapitre')+' · '+s.m+' / 60</div>':'')+recent.map(e=>entry(e)).join('')+
+  (s.m===0&&pending()?btn('new','Créer mon personnage et ma famille  →','more'):'')+
+  (pending()?moment():complete()?btn('bilan','Mes cinq premières années','cta'):btn('loisirs','Explorer mes activités  →','more'))+
   (s.m?btn('album','Relire les mois précédents','more'):'')+'</div>'+
   '<footer>'+btn('profil',[0,1,2,3].map(meter).join(''),'metrics')+
-  '<nav>'+[['loisirs','toy','Éveil'],['proches','family','Proches'],['next'],['profil','profile','Fiche'],['album','album','Journal']].map(([a,k,t])=>k?btn(a,svg(k,23)+t):btn(a,complete()?'Bilan':'+ 1 mois','next')).join('')+'</nav></footer>';
+  '<nav>'+[['loisirs','toy',s.m<12?'Éveil':'Activités'],['proches','family','Proches'],['next'],['profil','profile','Fiche'],['album','album','Journal']].map(([a,k,t])=>k?btn(a,svg(k,23)+t):btn(a,complete()?'Bilan':'+ 1 mois','next')).join('')+'</nav></footer>';
   const journal=$('#journal');
-  if(scroll)journal.scrollTop=journal.scrollHeight;
+  if(scroll){
+    const target=journal.querySelector('.scene');
+    journal.scrollTop=target?target.getBoundingClientRect().top-journal.getBoundingClientRect().top-10:journal.scrollHeight;
+  }
 }
 function activities(people){
-  let out=tip(complete()?'Cette première année est terminée. Tu peux relire ton journal ou créer un autre univers.':'Chaque activité a ses 3 utilisations par mois. Le compteur indique celles que tu as déjà jouées.');
-  Annee.actions.forEach(([label,min,k],i)=>{
-    if(people!==(i>=6))return;
-    const lock=min>s.m,n=s.used[i]||0;
-    const sub=lock?'Dès '+min+' mois':complete()?s.totals[i]+' fois cette année':n===3?'Disponible à nouveau en '+date(s.m+1).toLowerCase():Annee.stats[k]+' · '+s.values[k]+' %';
-    if(people)out+='<div class="line" style="margin-top:14px">'+face([1,0,9][i-6],true)+'<b>'+['Sarah · Maman','Malik · Papa','Rose · Mamie'][i-6]+'</b></div>';
-    out+=row('act-'+i,label,sub,lock||complete()?'':n+'/3',lock||n>=3||complete());
+  let out=people?row('home','Vie du foyer','Parents, entourage et nouvelles de la famille'):'';
+  out+=tip(complete()?'Tu as atteint le cinquième anniversaire. Les souvenirs restent accessibles.':'Trois fois par activité et par mois. Le compteur affiche les utilisations déjà jouées.');
+  G.actions.forEach((a,i)=>{
+    if(people!==!!a.link||!G.known(s,a.link)||s.m>=a.max&&!complete()||complete()&&(people?a.max<60:!s.totals[i]))return;
+    if(!complete()&&a.min>s.m+9)return;
+    const lock=a.min>s.m,n=s.used[i]||0;
+    const sub=lock?'Dès '+age(a.min):complete()?s.totals[i]+' fois en cinq ans':n===3?(s.m+1>=a.max?'Dernière séance terminée':'Disponible en '+date(s.m+1).toLowerCase()):G.skills[a.skill]+' · '+s.skills[a.skill]+' pts';
+    if(people){
+      const id=a.link;
+      out+='<div class="line relative">'+face([1,0,14,8,13,9][id-4],id<=6)+'<div><b>'+esc(G.relative(s,id))+'</b><small>'+['Maman','Papa','Mamie','Mon aîné·e','Copain du square','Copine d’école'][id-4]+' · Lien '+s.values[id]+' %</small></div></div>';
+    }
+    out+=row('act-'+i,a.title,sub,lock||complete()?'':n+'/3',lock||n>=3||complete());
   });
   panel(people?'Mes proches':'Mes activités',out);
 }
+function home(){
+  const f=s.foyer;
+  let out=tip('Temps disponible en famille · '+(f.jauge>=60?'Beaucoup de temps ensemble':f.jauge>=45?'Des horaires variables':'Des journées chargées')+'<br>Budget · '+['Serré','Stable','Confortable'][f.budget]);
+  for(let i=0;i<2;i++){
+    const job=f.jobs[i];
+    out+='<div class="line relative">'+face(i?0:1,true)+'<div><b>'+esc(G.relative(s,i+4))+' · '+(f.ages[i]+Math.floor(s.m/12))+' ans</b><small>'+G.jobs[job]+(f.grades[i]?' · '+G.careers[job]:'')+'</small><small>'+G.habits[f.style[i]]+' · '+G.skills[f.gifts[i]]+'</small></div></div>';
+  }
+  out+='<div class="line relative">'+face(14,true)+'<div><b>'+esc(f.mamie)+'</b><small>Grand-mère · '+G.skills[f.gifts[2]]+'</small></div></div>';
+  if(f.fratrie)out+='<div class="line relative">'+face(8)+'<b>'+esc(f.fratrie)+' · '+age(s.m+36)+'</b></div>';
+  out+='<h3 class="relative">Nouvelles de la famille</h3>'+(f.news.length?f.news.slice().reverse().map(e=>entry({m:e.m,title:G.relative(s,e.parent+4),body:e.msg},true)).join(''):'<p>Les premières nouvelles du foyer arriveront après le premier anniversaire.</p>');
+  panel('Vie du foyer',out+btn('proches','Retour aux proches','cta'));
+}
+function learning(){
+  const f=s.foyer;
+  return '<h3 class="relative">Ce que j’apprends</h3>'+tip('Les points de départ viennent de ta famille. Tes activités et tes décisions te font progresser et peuvent ouvrir une troisième réponse ★.')+
+    G.skills.map((k,i)=>'<div class="progress"><div class="line"><b>'+k+'</b><b>'+s.skills[i]+' pts</b></div><small>'+s.heritage[i]+' hérités · '+(s.skills[i]-s.heritage[i])+' acquis</small><span class="track"><span class="fill" style="--color:#00766d;width:'+Math.min(100,s.skills[i]*5)+'%"></span></span><small>'+(s.skills[i]>=20?'★ '+G.talents[i]:'Talent à découvrir · '+(20-s.skills[i])+' pts restants')+'</small></div>').join('')+
+    row('home','Mon héritage','Maman, papa et mamie');
+}
 function profile(){
   const talents=[['Oreille musicale',s.totals[6]+s.totals[0]>=3],['Sens du détail',s.totals[1]+s.totals[5]>=3],['Goût du contact',s.totals[3]+s.totals[7]>=3]];
-  panel('Ma fiche','<div class="line">'+face(s.face)+'<div><h2>'+esc(s.name)+'</h2><small>'+age(s.m)+' · '+esc(s.city)+'</small></div></div>'+
-    '<h3 style="margin-top:18px">Mes aptitudes</h3>'+Annee.stats.map((k,i)=>row('stat-'+i,k+' · '+s.values[i]+' %','Voir la courbe depuis la naissance')).join('')+
-    '<h3 style="margin-top:18px">Traits à découvrir</h3>'+talents.map(([t,show],i)=>tip(show?t:['Écoute les sons ou le chant de maman trois fois.','Observe la lumière ou empile des cubes trois fois.','Joue à coucou ou blottis-toi contre papa trois fois.'][i])).join('')+
-    '<h3>Tirelire · '+s.coins+' €</h3><p>'+(s.coins?'20 € de mamie'+(s.coins>20?' et 10 € de mon oncle.':'.'):'Aucun dépôt ce mois-ci.')+'</p>');
+  panel('Ma fiche','<div class="line">'+portrait(s)+'<div><h2>'+esc(s.name)+'</h2><small>'+age(s.m)+' · '+esc(s.city)+'</small></div></div>'+
+    learning()+'<h3 class="relative">Mes courbes</h3>'+G.stats.map((k,i)=>G.known(s,i)?row('stat-'+i,esc(G.who(s,i))+' · '+s.values[i]+' %','Voir l’évolution'):'').join('')+
+    '<h3 class="relative">Premiers traits</h3>'+talents.map(([t,show],i)=>tip(show?t:s.m>=([18,24,24][i])?'Souvenir non débloqué pendant la petite enfance':['Écoute les sons ou le chant de maman trois fois.','Observe la lumière ou empile des cubes trois fois.','Joue à coucou ou blottis-toi contre papa trois fois.'][i])).join('')+
+    '<h3>Tirelire · '+s.coins+' €</h3><p>'+(s.coinsLog.length?s.coinsLog.map(([t,v])=>t+' · '+(v>0?'+':'')+v+' €').join('<br>'):'Aucun dépôt pour le moment.')+'</p>');
 }
 function chart(i){
-  const vals=s.history.slice(0,s.m+1).map(v=>v[i]);
+  const debut=i===8?15:i===9?41:0;
+  const vals=s.history.slice(debut,s.m+1).map(v=>v[i]);
   if(!complete())vals.push(s.values[i]);
   const points=vals.map((v,n)=>[8+284*n/(vals.length-1),120-1.1*v]);
   const diff=vals.at(-1)-vals[0];
-  panel(Annee.stats[i],'<h1>'+s.values[i]+' %</h1><p>'+(diff>0?'+':'')+diff+' point'+(Math.abs(diff)>1?'s':'')+' depuis ma naissance</p>'+
-    '<svg class="chart" viewBox="0 0 300 130" aria-hidden="true"><path d="M8 10H292M8 65H292M8 120H292" stroke="#cedddd"/><polyline fill="none" stroke="#00766d" stroke-width="3" points="'+points.map(p=>p.join(',')).join(' ')+'"/>'+points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#00766d"/>').join('')+'</svg><div class="row"><small>Naissance · '+vals[0]+' %</small><small>'+date(s.m)+' · '+s.values[i]+' %</small></div>'+btn('profil','Retour à ma fiche','cta'));
+  panel(esc(G.who(s,i)),'<h1>'+s.values[i]+' %</h1><p>'+(diff>0?'+':'')+diff+' point'+(Math.abs(diff)>1?'s':'')+(debut?' depuis notre rencontre':' depuis ma naissance')+'</p>'+
+    '<svg class="chart" viewBox="0 0 300 130" aria-hidden="true"><path d="M8 10H292M8 65H292M8 120H292" stroke="#cedddd"/><polyline fill="none" stroke="#00766d" stroke-width="3" points="'+points.map(p=>p.join(',')).join(' ')+'"/>'+points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#00766d"/>').join('')+'</svg><div class="row"><small>'+(debut?date(debut):'Naissance')+' · '+vals[0]+' %</small><small>'+date(s.m)+' · '+s.values[i]+' %</small></div>'+btn('profil','Retour à ma fiche','cta'));
 }
 function worlds(){
   panel('Mes univers',tip(available?'Chaque univers garde son histoire sur ce navigateur. Créer une vie conserve les autres.':'Sauvegarde indisponible. Garde cette page ouverte pour continuer.')+btn('new','Créer un univers','cta')+data.worlds.map((w,i)=>row('world-'+i,esc(w.name)+' · '+age(w.m),esc(w.city)+' · '+date(w.m),data.current===i?'En cours':'Ouvrir')).join(''));
 }
 function newWorld(){
   pick=0;
-  panel('Une nouvelle naissance','<form id="new"><label>Prénom<input required maxlength="18" name="prenom" placeholder="Camille" autocomplete="off"></label><label>Commune en France<input required maxlength="36" name="ville" value="Romans-sur-Isère"></label><b>Portrait</b><div class="pics">'+[0,1,2,3].map(i=>btn('pic-'+i,face(i),!i?'active':'','aria-label="Portrait '+(i+1)+'" aria-pressed="'+(!i)+'"')).join('')+'</div><button class="cta" type="submit">Commencer en janvier 2026</button></form>');
+  const field=(title,key,value='',req=true,limit=18)=>'<label>'+title+'<input '+(req?'required':'')+' maxlength="'+limit+'" name="'+key+'" value="'+value+'" autocomplete="off"></label>';
+  const list=(title,key,options,selected)=>'<label>'+title+'<select name="'+key+'">'+options.map((v,j)=>'<option value="'+j+'" '+(j===selected?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+  const parent=(id,mother)=>'<details><summary>'+(mother?'Maman':'Papa')+'</summary>'+field('Prénom',mother?'mere':'pere',mother?'Sarah':'Malik')+
+    '<label>Âge à ma naissance<input name="'+id+'age" type="number" min="18" max="65" required value="'+(mother?29:31)+'"></label>'+
+    list('Secteur',id+'job',G.jobs,mother?1:4)+list('Éducation',id+'s',G.habits,mother?0:2)+list('Talent transmis',id+'t',G.skills,mother?2:0)+'</details>';
+  panel('Une nouvelle naissance','<form id="new">'+field('Prénom','prenom')+field('Commune en France','ville','Romans-sur-Isère',true,36)+'<b>Portrait</b><div class="pics">'+[0,1,2,3].map(i=>btn('pic-'+i,face(i),!i?'active':'','aria-label="Portrait '+(i+1)+'" aria-pressed="'+(!i)+'"')).join('')+'</div><h3 class="relative">Ma famille</h3>'+list('Budget familial','budget',['Serré','Stable','Confortable'],1)+
+    parent('m',true)+parent('p',false)+'<details><summary>Mamie et fratrie</summary>'+field('Prénom de mamie','mamie','Rose')+list('Talent transmis','gt',G.skills,3)+field('Frère ou sœur de 3 ans (facultatif)','fratrie','',false)+'</details><button class="cta" type="submit">Commencer en janvier 2026</button></form>');
+  sheet.querySelectorAll('input[required]').forEach(input=>input.oninvalid=()=>{const group=input.closest('details');if(group)group.open=true});
 }
 sheet.onsubmit=e=>{
   e.preventDefault();
-  const f=new FormData(e.target),name=f.get('prenom').trim(),city=f.get('ville').trim();
-  if(!name||!city){e.target.querySelector(!name?'[name=prenom]':'[name=ville]').focus();return}
-  s=Annee.create(name,city,pick);data.current=data.worlds.push(s)-1;sheet.close();render();
+  const o=Object.fromEntries(new FormData(e.target));
+  for(const key in o){
+    o[key]=o[key].trim();
+    if(!o[key]&&key!=='fratrie'){
+      const input=e.target.elements[key],group=input.closest('details');
+      if(group)group.open=true;
+      input.focus();return;
+    }
+  }
+  s=G.create(o.prenom,o.ville,pick,o);data.current=data.worlds.push(s)-1;sheet.close();render();
 };
 function result(){
   const best=s.totals.indexOf(Math.max(...s.totals));
-  panel('Ma première année',tip('Tu as atteint la fin de cet aperçu. Ton journal reste accessible dans cet univers.')+
-  '<h2>'+esc(s.name)+' · 1 an</h2><p>12 choix et '+s.totals.reduce((a,b)=>a+b,0)+' activités. Ma tirelire contient '+s.coins+' €.</p>'+
-  (s.totals[best]?'<p>Mon activité préférée · '+Annee.actions[best][0]+'</p>':'')+
-  entry(s.logs.at(-1))+row('album','Relire mon journal','De la première nuit à la première bougie')+row('profil','Comparer mes aptitudes','Courbes et traits découverts')+btn('new','Créer un autre univers','cta'));
+  panel('Mes cinq premières années',tip('Tu as atteint la fin de cet aperçu. Ton journal reste accessible dans cet univers.')+
+  '<h2>'+esc(s.name)+' · 5 ans</h2><p>60 choix et '+s.totals.reduce((a,b)=>a+b,0)+' activités. Ma tirelire contient '+s.coins+' €.</p>'+
+  (s.totals[best]?'<p>Mon activité préférée · '+G.actions[best].title+'</p>':'')+
+  entry(s.logs.at(-1))+row('album','Relire mon journal','De la première nuit à la maternelle')+row('profil','Comparer mes aptitudes','Courbes et traits découverts')+btn('new','Créer un autre univers','cta'));
+}
+function album(i){
+  const max=Math.floor(s.m/12),year=Number.isInteger(i)?i:max;
+  const filters=Array.from({length:max+1},(_,j)=>btn('album-'+j,j?age(j*12):'Bébé',year===j?'selected':'')).join('');
+  panel('Mon journal','<div class="years">'+filters+'</div>'+s.logs.filter(e=>Math.floor(e.m/12)===year).reverse().map(e=>entry(e,true)).join(''));
 }
 function handle(a,i){
   switch(a){
@@ -112,21 +163,23 @@ function handle(a,i){
     case 'world':data.current=i;s=data.worlds[i];sheet.close();render();return;
     case 'profil':return profile();
     case 'stat':return chart(i);
-    case 'album':return panel('Mon journal',s.logs.slice().reverse().map(e=>entry(e,true)).join(''));
+    case 'album':return album(i);
+    case 'home':return home();
     case 'loisirs':case 'proches':return activities(a==='proches');
     case 'bilan':return result();
     case 'act':
-      if(Annee.act(s,i)){
+      const pos=s.logs.length;
+      if(G.act(s,i)){
         render(true);
-        panel(Annee.actions[i][0],'<p>'+s.logs.at(-1).body+'</p>'+tip(s.used[i]+' / 3 ce mois-ci')+
-          (s.used[i]<3?btn('act-'+i,'Recommencer','cta'):'')+row(i>=6?'proches':'loisirs','Autres activités','Chaque compteur est indépendant')+btn('close','Retour au journal','more'));
+        panel(G.actions[i].title,s.logs.slice(pos).map(e=>'<p>'+esc(e.body)+'</p>').join('')+tip(s.used[i]+' / 3 ce mois-ci')+
+          (s.used[i]<3?btn('act-'+i,'Recommencer','cta'):'')+row(G.actions[i].link?'proches':'loisirs','Autres activités','Chaque compteur est indépendant')+btn('close','Retour au journal','more'));
       }return;
-    case 'pick':if(Annee.decide(s,i)){sheet.close();render(true);notice('Souvenir ajouté au journal')}return;
+    case 'pick':if(G.decide(s,i)){sheet.close();render(true);notice('Souvenir ajouté au journal')}return;
     case 'next':
       if(complete())return result();
       if(pending())return panel('Avant de passer au mois suivant',moment());
-      if(Annee.next(s))render();return;
-    case 'help':return panel('Première année',tip('Aperçu indépendant · De la naissance au premier anniversaire en France, en 2026.')+'<p>Fais un choix dans le journal puis touche <b>+ 1 mois</b>. Les activités sont facultatives. Tu peux en faire trois de chaque par mois.</p><p>Touche les jauges pour voir tes progrès. Certains traits se révèlent avec la pratique.</p><p>Le menu en haut à gauche permet de créer un autre univers. Les parties de la V9 restent séparées. Les données de cet aperçu sont locales à ce navigateur.</p>'+btn('close','Compris','cta'));
+      if(G.next(s))render();return;
+    case 'help':return panel('Unwritten',tip('Aperçu indépendant · De la naissance à 5 ans en France, de 2026 à 2031.')+'<p>Fais un choix dans le journal puis touche <b>+ 1 mois</b>. Les activités sont facultatives. Tu peux en faire trois de chaque par mois.</p><p>Touche les jauges pour voir tes progrès. Certains traits se révèlent avec la pratique.</p><p>Le menu en haut à gauche permet de créer un autre univers. Les parties de la V9 restent séparées. Les données de cet aperçu sont locales à ce navigateur.</p>'+btn('close','Compris','cta'));
   }
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const [a,i]=el.dataset.a.split('-');handle(a,Number(i))});

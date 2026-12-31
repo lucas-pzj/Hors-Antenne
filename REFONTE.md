@@ -1,14 +1,20 @@
-# Hors Antenne • Cahier des charges et feuille de route
+# Unwritten • Cahier des charges et feuille de route
 
-[Essayer la première année](https://lucas-pzj.github.io/Hors-Antenne/apercu/) · [Ouvrir la V9](https://lucas-pzj.github.io/Hors-Antenne/)
-
-**Nom de travail.** Hors Antenne reste le titre de la V9. Les pistes pour la refonte sont « Au fil des vies », « De fil en vie », « À ton tour », « One Lifetime », « Next of Kin » et « Life in Chapters ». Ces noms restent à vérifier avant toute adoption.
+[**Jouer à Unwritten**](https://lucas-pzj.github.io/Hors-Antenne/apercu/) · [Ouvrir Hors Antenne V9](https://lucas-pzj.github.io/Hors-Antenne/)
 
 ## Ce qui est jouable
 
-L’aperçu couvre janvier 2026 à janvier 2027, en France. Le premier univers commence à Romans-sur-Isère. Le menu permet de créer un univers avec un prénom, une commune et l’un des quatre portraits de bébé de la V9. Douze décisions, neuf activités déblocables, trois proches, une tirelire, trois traits à révéler et sept courbes accompagnent le premier anniversaire. Les autres systèmes ci-dessous sont les objectifs de développement.
+**De la naissance à 5 ans.** L’aperçu se déroule en France de janvier 2026 à janvier 2031. Crée un personnage dès l’accueil ou passe par **Mes univers → Créer un univers**. Chaque univers garde son calendrier, ses proches et son journal. Le portrait change à trois ans.
 
-L’aperçu conserve les données sur le navigateur dans une clé distincte. Il n’importe aucune partie de la V9. Effacer les données du site supprime les sauvegardes locales. Le format de ces premières parties de test peut évoluer.
+- **Famille** — Choisis les prénoms et les âges des parents, leur secteur professionnel, leur manière d’éduquer, les talents familiaux, le budget du foyer et le prénom de mamie. Un prénom dans la case fratrie ajoute un enfant de trois ans de plus. Le modèle familial de cet aperçu repose sur deux parents et une grand-mère.
+- **Proches → Vie du foyer** — Retrouve les disponibilités, les changements de poste, les rituels et les souvenirs liés aux métiers. À partir du square, Sacha puis Inès entrent dans le cercle des proches. Les liens changent selon les décisions et le temps passé ensemble.
+- **Fiche** — Découvre les quatre aptitudes, les points de départ transmis par la famille, les points acquis et les courbes des relations. Cette transmission est une règle de jeu simplifiée. La génétique multigénérationnelle reste à développer.
+- **60 scènes** — Fais un choix chaque mois. La pratique et les aptitudes permettent de débloquer dix réponses supplémentaires marquées d’une étoile. Les 26 activités, réparties selon l’âge et l’entourage, ont chacune trois utilisations par mois. Il n’y a pas de jauge d’énergie.
+- **Journal** — Filtre les souvenirs par âge. Au cinquième anniversaire, retrouve les activités favorites, le solde de la tirelire et la conclusion du cahier de mamie.
+
+Les sauvegardes sont locales à ce navigateur. Au premier lancement sur la même adresse, Unwritten reprend les univers de l’aperçu de la première année en copiant les données. La V9 reste indépendante. Effacer les données du site efface aussi les parties locales. Le format des parties de test peut évoluer.
+
+Les pages suivantes décrivent le projet à terme. Les objectifs de taille et les parcours au-delà de cinq ans restent à réaliser.
 
 ## 1 • Une vie, un mois à la fois
 
@@ -82,7 +88,7 @@ Les étapes ci-dessous indiquent un ordre proposé. Chaque étape doit livrer un
 | Étape | Parcours à livrer | Vérification de sortie |
 |---|---|---|
 | 0 · Aperçu disponible | Naissance → premier anniversaire | 6 144 suites de décisions se terminent. La quatrième utilisation échoue sans toucher aux autres compteurs. |
-| 1 · Famille | Création avancée, proches autonomes, première enfance jusqu’à 5 ans | Changer l’histoire d’un parent modifie une scène ultérieure. Deux univers restent indépendants après rechargement. |
+| 1 · Enfance jouable | Premier foyer configurable, apprentissages et maternelle jusqu’à 5 ans. Étendre ensuite la généalogie et la création. | Modifier le métier d’un parent change un souvenir. Les univers restent indépendants. |
 | 2 · École | 6 à 17 ans, bulletin, amis, orientation, compétences | Une amitié, un conflit et une compétence peuvent survivre à un changement d’établissement. |
 | 3 · Indépendance | Études, travail, premier logement, véhicule et compte bancaire | Un salaire, une absence et une réparation produisent un relevé vérifiable, même après reprise. |
 | 4 · Vie sociale | Sortie complète, relations, téléphone, conflit différé | Jouer les deux branches de la soirée de Lina. Vérifier ce que chaque témoin sait réellement. |
@@ -91,4 +97,4 @@ Les étapes ci-dessous indiquent un ordre proposé. Chaque étape doit livrer un
 | 7 · Générations | Vieillissement, retraite, décès, patrimoine et descendance | Reprendre un enfant à son âge actuel. Recharger ne crée aucun doublon d’héritage. |
 | 8 · Extension | Pays, époques, autres métiers, rôles TV, sports, arts et institutions | Pour chaque ajout, suivre la provenance, tester les dates et distinguer l’historique de la fiction. |
 
-**Tests actuels.** Depuis la racine du dépôt, lancer `node tests/apercu.cjs`. Le test du moteur couvre les combinaisons de choix narratifs, les compteurs, les seuils d’âge et le premier anniversaire. Il ne couvre pas toutes les combinaisons d’activités ni les particularités de chaque appareil.
+**Tests actuels.** Depuis la racine du dépôt, lancer `node tests/apercu.cjs` pour la première année d’origine, puis `node tests/unwritten.cjs` pour les 60 mois, les reprises de sauvegarde, les actions et les décisions. Ces tests vérifient le moteur avec des parties fictives. Ils ne couvrent pas toutes les combinaisons ni tous les appareils.

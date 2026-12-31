@@ -75,7 +75,7 @@ function childPortrait(v,cls=''){
 }
 function kidPanel(){
  if(!age())return journalLink('year',L.m===0?'Mon premier souvenir · 1 an':'Mon premier anniversaire');
- return '<section class="notice"><b class="rubric">'+phase(age())+' · '+L.used.length+' / 2 ce mois-ci</b><h2>'+yearStory()[0]+'</h2>'+sub(yearStory()[1])+action('year','Choix de fin d’année','event')+'</section>'
+ return '<section class="notice"><b class="rubric">'+phase(age())+'</b><h2>'+yearStory()[0]+'</h2>'+sub(yearStory()[1])+action('year','Choix de fin d’année','event')+'</section>'
 }
 function yearPopup(){
  let [t,desc,...choices]=yearStory();
@@ -86,12 +86,12 @@ function kidClick(a,i){
  case 'year':return yearPopup();
  case 'month':if(L.m%12===11)return yearPopup();kidMonth();return closeDraw();
  case 'birthday':birthday(i);closeDraw();if(!young())popup('18 ans · Premier casting',sub('Tu peux désormais participer à une émission, venir en guest ou passer en régie. Ta première vidéo est en ligne. Découvre aussi le mode adulte facultatif dans Mes vies.')+'<div class="payout">'+I('money',24)+euro(L.money)+' · '+fr(L.fans)+' abonnés</div>'+action('roles','Voir les castings','career')+button('close','Continuer ma vie','secondary'),'career');return;
- case 'calendar':case 'growth':return popup('Mes étapes',sub('Deux activités par mois. Tu peux passer les mois restants avec le choix de fin d’année.')+[0,3,6,11,15,18].map(n=>'<p>'+I(age()>=n?'check':'calendar')+' <b>'+yearsText(n)+'</b> · '+(n===18?'Castings, réseaux et emploi':phase(n))+'</p>').join('')+action('year','Anniversaire suivant','cake'),'calendar');
+ case 'calendar':case 'growth':return popup('Mes étapes',activitySummary()+sub('Tu peux passer les mois restants avec le choix de fin d’année.')+[0,3,6,11,15,18].map(n=>'<p>'+I(age()>=n?'check':'calendar')+' <b>'+yearsText(n)+'</b> · '+(n===18?'Castings, réseaux et emploi':phase(n))+'</p>').join('')+action('year','Anniversaire suivant','cake'),'calendar');
  case 'pocket':return popup("Ma tirelire",'<div class="payout">'+I('money',24)+euro(L.money)+'</div>'+sub("Tes proches prennent en charge tes dépenses. Dès 6 ans, tu reçois de l’argent à ton anniversaire. Tu garderas tes économies à 18 ans."),'money');
  case 'family':case 'learn':case 'fun':{
   choices=kidTasks(a);let family=a==='family';
   let intro=family?[8,9,...(age()>=3?[6]:[]),...(age()>=5?[7]:[])].map(j=>'<div class="childTie"><b>'+people[j][0]+'</b>'+bar(L.contacts[j],'rep')+'<b>'+L.contacts[j]+'</b></div>').join(''):'';
-  popup(family?'Mes proches':a==='learn'?(age()<3?'Éveil':'École'):'Loisirs',intro+sub(L.used.length+' / 2 activités ce mois-ci')+choices.map((o,j)=>menu('kidtask-'+j,o.title,null,reason(o)||(o.e.money?euro(o.e.money):''),reason(o)?'disabled':'')).join('')+action('year','Anniversaire suivant','cake'),family?'relation':a==='learn'?'book':'hobby');return
+  popup(family?'Mes proches':a==='learn'?(age()<3?'Éveil':'École'):'Loisirs',intro+sub(activityHint)+taskRows(choices,'kidtask')+action('year','Anniversaire suivant','cake'),family?'relation':a==='learn'?'book':'hobby');return
  }
  case 'kidtask':if(choices[i]&&!reason(choices[i]))doAction(choices[i]);return closeDraw()
  }

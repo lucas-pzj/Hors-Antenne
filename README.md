@@ -9,10 +9,10 @@ Le jeu utilise le journal épuré et les portraits en 3D stylisée. Le [comparat
 ## Première partie
 
 - Utilise le crayon pour personnaliser ton profil ou ouvre **Mes vies** pour créer un autre personnage.
-- Avance d’un mois dès la naissance ou utilise le choix de fin d’année pour passer à l’anniversaire suivant. Tu peux faire deux activités par mois avant 18 ans.
+- Avance d’un mois dès la naissance ou utilise le choix de fin d’année pour passer à l’anniversaire suivant. Chaque activité est disponible jusqu’à trois fois par mois, dès la naissance. Les compteurs sont indépendants et repartent à zéro chaque mois.
 - Touche **Ma fiche** pour explorer les 120 caractéristiques, comparer les aptitudes familiales et trouver les ateliers disponibles à partir de 6 ans.
 - À 18 ans, ouvre **Carrière** pour choisir un rôle et une émission. Le casting comprend un dossier, un entretien, une vidéo et une négociation. En cas de refus, retente le mois suivant ou choisis un autre casting.
-- Entre les tournages, fais jusqu’à trois activités puis appuie sur **+ 1 mois**.
+- Tu peux par exemple faire trois séances de MMA, trois cours de théâtre et trois vidéos le même mois si ton budget et ton énergie le permettent. Touche la date pour consulter tes compteurs.
 - Retrouve tes parties dans **Mes vies** sur le même navigateur et la même adresse. Effacer les données du site efface aussi les sauvegardes.
 
 ## Mode adulte facultatif

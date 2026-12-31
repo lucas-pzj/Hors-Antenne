@@ -11,10 +11,14 @@ for(let route=0;route<64;route++){
   if(age()!==a||L.job||L.fans||L.money<0||!young())throw Error("child state "+a);
   startTV();monthly();if(L.turn||age()!==a)throw Error('age gate failed');
   if(route%2){
-   for(const tab of ['learn','family','fun'])for(const x of kidTasks(tab))doAction(x);
-   if(L.used.length!==2)throw Error('child limit')
+   for(const tab of ['learn','family','fun']){
+    const x=kidTasks(tab)[0];
+    for(let i=0;i<4;i++)doAction(x);
+    if(countActivity(x.title)!==3)throw Error('child limit')
+   }
+   if(L.used.length!==9)throw Error('shared cap')
   }
-  birthday((route>>(a%6))&1);resume(JSON.parse(JSON.stringify(L)));sanity()
+  birthday((route>>(a%6))&1);if(L.used.length)throw Error('birthday reset');resume(JSON.parse(JSON.stringify(L)));sanity()
  }
  if(young()||L.m!==216||L.money<260||L.fans<=0||L.job!==1||dateAt(L.m)!=='Janvier 2027')throw Error('adult transition '+L.money);
  startTV();if(!L.turn)throw Error('first casting')

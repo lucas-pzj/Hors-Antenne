@@ -23,7 +23,7 @@ function keep(){
  L.modified=Date.now();lives=[L,...lives.filter(x=>x.id!==L.id)];storeData("lives",lives);
 }
 function resume(v){
- L=v;identity(v);
+ L=v;identity(v);restorePostTitle();
  if(L.turn?.edition&&byEdition.has(L.turn.edition))L.turn.show=byEdition.get(L.turn.edition);
  if(L.turn) L.turn.follow=L.fans;
 }
@@ -51,11 +51,14 @@ function milestones(){
 function schedule(months,txt,e){L.due.push({at:L.m+months,txt,e})}
 function act(title,txt,e={},cost=1,fn=null){return {title,txt,e,cost,fn}}
 const cash=()=>L.money;
-const maxMoves=3;
+// Les sauvegardes V7 conservent déjà le nom de chaque activité du mois.
+const monthlyLimit=3;
+const countActivity=title=>L.used.filter(name=>name===title).length;
+const atLimit=title=>countActivity(title)>=monthlyLimit;
+const activityCount=title=>countActivity(title)+'/'+monthlyLimit;
 function reason(a){
  if(L.closed)return 'Vie terminée';
- if(a.cost&&L.used.length>=(young()?2:maxMoves))return 'Mois complet';
- if(a.cost&&L.used.includes(a.title))return 'Déjà fait ce mois-ci';
+ if(a.cost&&atLimit(a.title))return 'À nouveau le mois prochain';
  if(a.e.money<0&&cash()<-a.e.money)return 'Solde insuffisant';
  if(a.e.power<0&&L.power<-a.e.power)return 'Pas assez d’énergie';
  return a.lock||''

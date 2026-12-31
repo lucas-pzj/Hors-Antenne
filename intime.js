@@ -45,26 +45,30 @@ const privateStories=[
  ['« Si. On se dit ce qui nous plaît et ce qu’on refuse. »','On s’est confié nos envies et nos limites. Certaines m’ont surpris, et ça nous a rapprochés.',5,6],
  ['« Je veux y aller plus doucement. »','On a décidé de ralentir. Pas besoin de jouer au couple parfait une fois la porte fermée.',2,4]]
 ];
+const dateTitle='En tête à tête';
+const postStories=['J’ai raconté ma première rupture et mes galères de couple.','J’ai enregistré un récit audio sur mes fantasmes.','J’ai publié une série de photos de charme en solo, sans montrer mon visage.'];
+const postTitles=['Journal intime écrit','Audio sensuel fictif','Séance de charme en solo'];
+const privateActivities=[dateTitle,'Création privée',...postTitles];
 function privateCard(i){
  if(!allowedPrivate(i))return;
  const f=acquaintance(i),name=people[i][0];
- if(f.lastDate===L.m||L.used.length>=3)return popup('En tête à tête',sub('Vous pourrez vous retrouver le mois prochain.'),'relation','contact-'+i);
+ if(atLimit(dateTitle))return popup('En tête à tête',sub('Vous pourrez vous retrouver le mois prochain.'),'relation','contact-'+i);
  const quiet=f.trust<40||f.jealousy>70||f.pauseUntil>L.m;
  const idx=quiet?3:f.privateVisits%privateStories.length;
  const [title,context,speech,...opts]=privateStories[idx];
- popup(title,'<p class="rubric">Vie privée · 18+ · Une activité</p><p>'+context+'</p><div class="payout"><div><b>'+name+' · '+npcAge(i)+' ans</b><p>— '+speech+'</p></div></div>'+
+ popup(title,'<p class="rubric">Vie privée · 18+ · '+activityCount(dateTitle)+' ce mois-ci</p><p>'+context+'</p><div class="payout"><div><b>'+name+' · '+npcAge(i)+' ans</b><p>— '+speech+'</p></div></div>'+
  opts.map(([s],n)=>menu('answer-'+(i*100+idx*10+n),s)).join('')+button('close','Revenir plus tard','secondary'),'relation','contact-'+i)
 }
 function privateChoice(code){
  const i=Math.floor(code/100),idx=Math.floor(code/10)%10,c=code%10;
- if(!allowedPrivate(i)||L.used.length>=3)return;
+ if(!allowedPrivate(i)||atLimit(dateTitle))return;
  const f=acquaintance(i),option=privateStories[idx]?.[3+c];
  const expected=f.trust<40||f.jealousy>70||f.pauseUntil>L.m?3:f.privateVisits%privateStories.length;
- if(!option||f.lastDate===L.m||idx!==expected)return;
+ if(!option||idx!==expected)return;
  const [label,reply,joy,trust,fans=0]=option;
  if(idx===1)f.pauseUntil=c===2?L.m+3:0;
  f.trust=constrain(f.trust+trust);f.jealousy=constrain(f.jealousy-12);
- f.lastDate=L.m;f.privateVisits++;L.dates=[L.m];L.used.push('En tête à tête');
+ f.privateVisits++;L.dates=[L.m];L.used.push(dateTitle);
  const delta=change({joy,fans,['@'+i]:2});
  secretLog(people[i][0]+' · '+reply,delta);
  remember(i,"On a pris du temps pour nous.");
@@ -76,20 +80,33 @@ function studioMenu(){
  const d=dataD(),s=d.studio;
  if(!s)return popup('Création privée · 18+',sub('Simulation de carrière en solo. Les montants, tarifs et réactions sont fictifs. Aucun compte ni paiement réel. Tu décides ce que tu partages et tu peux arrêter à tout moment.')+['OnlyFans','MYM'].map((x,i)=>menu('platform-'+i,'Ouvrir mon profil '+x,'network','Sous pseudo · 0 abonné payant')).join(''),'network','network');
  const fee=s.fee;
- popup(s.name+' · 18+',sub(fr(s.subs)+' abonnés payants · '+euro(fee)+' par mois · '+euro(s.revenue)+' encaissés')+sub('Tes publications sont simulées par du texte. Tu travailles en solo. Une publication par mois. La mise en pause coupe les revenus.')+
+ popup(s.name+' · 18+',sub(fr(s.subs)+' abonnés payants · '+euro(fee)+' par mois · '+euro(s.revenue)+' encaissés')+sub('Tes publications sont simulées par du texte. Tu travailles en solo. Chaque format permet trois publications par mois. La mise en pause coupe les revenus.')+
  menu('priced','Abonnement à '+euro(fee),'money','Changer de tarif')+
- (s.paused?'':["Journal intime écrit","Audio sensuel fictif","Séance de charme en solo"].map((x,j)=>menu('privatepost-'+j,x,'book',['Parler de ma vie amoureuse','Raconter mes fantasmes','Publier sous pseudo, sans mon visage'][j],s.last===L.m||L.used.length>=3||L.power<8?'disabled':'')).join('')+
- sub(s.last===L.m?'Déjà publié ce mois-ci.':L.used.length>=3?'Aucune activité restante.':L.power<8?'Pas assez d’énergie.':'Une activité et 8 points d’énergie par publication.'))+
+ (s.paused?'':postTitles.map((x,j)=>activityButton('privatepost-'+j,x,
+  ['Parler de ma vie amoureuse','Raconter mes fantasmes','Publier sous pseudo, sans mon visage'][j]+' · −8 énergie',
+  postBlock(j),'book')).join(''))+
  menu('pausepage',s.paused?'Reprendre':'Mettre en pause','network'),'network','network')
+}
+// En V7, une seule publication était possible, enregistrée sous un nom commun.
+function restorePostTitle(){
+ const index=L.used.indexOf('Création privée');
+ if(index<0)return;
+ const entry=L.history.find(e=>e.m===L.m&&e.private&&e.txt.includes('nouveaux abonnements.'));
+ if(!entry)return;
+ const type=postStories.findIndex(story=>entry.txt.includes(story));
+ if(type>=0)L.used[index]=postTitles[type]
+}
+function postBlock(i){
+ if(atLimit(postTitles[i]))return 'À nouveau le mois prochain';
+ return L.power<8?'Pas assez d’énergie':''
 }
 function privatePost(i){
  if(!adultOn()||L.closed)return;
  const s=dataD().studio;
- if(!s||s.paused||s.last===L.m||L.used.length>=3||L.power<8||![0,1,2].includes(i))return;
+ if(!s||s.paused||!Number.isInteger(i)||!postTitles[i]||postBlock(i))return;
  const readers=Math.max(1,Math.round((6+Math.sqrt(L.fans)*.28+meanGroup(8)/6)*(1+i*.25)*10/s.fee));
- s.subs+=readers;s.last=L.m;L.used.push('Création privée');
- const stories=['J’ai raconté ma première rupture et mes galères de couple.','J’ai enregistré un récit audio sur mes fantasmes.','J’ai publié une série de photos de charme en solo, sans montrer mon visage.'];
- secretLog(s.name+' · '+stories[i]+' '+readers+' nouveaux abonnements. Paiement le mois prochain.',change({power:-8}));
+ s.subs+=readers;s.last=L.m;L.used.push(postTitles[i]);
+ secretLog(s.name+' · '+postStories[i]+' '+readers+' nouveaux abonnements. Paiement le mois prochain.',change({power:-8}));
  keep();closeDraw()
 }
 function studioPay(){

@@ -120,6 +120,10 @@ dialog[open]{display:flex;flex-direction:column;animation:open .18s ease-out}
 .option small,.detail .subtitle,.score small{font-size:.9rem;display:block;margin-top:3px}
 .option>span:not(.face){min-width:0;flex:1;overflow-wrap:anywhere}
 .option[aria-pressed=true]{background:#eff4ff;border-color:#4872f5}
+.option.activity{align-items:center}
+.option.activity>.activityCount{flex:none;min-width:3.1em;background:#edf3ff;color:#154ada;border-radius:20px;text-align:center;padding:5px 8px;font-size:.88rem;font-weight:700;font-variant-numeric:tabular-nums}
+.option.activity:disabled{opacity:1;background:#f6f8fc;color:#596579}
+.option.activity:disabled>.activityCount{color:#485674;background:#e2e8f2}
 .option .bar{margin-top:5px;height:9px}
 .role b{font-size:1.16rem}
 .return,.resetSearch,.personal{min-height:36px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:.92rem}

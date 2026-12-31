@@ -167,7 +167,7 @@ function geneCard(){
 }
 function groupCard(i){
  const g=domains[i];
- popup(g.title,sub(g.info)+sub(young()&&age()<6?'Les premiers ateliers ouvrent à 6 ans.':"Les lignes avec un + ouvrent un atelier. Chaque séance utilise une activité.")+
+ popup(g.title,sub(g.info)+sub(young()&&age()<6?'Les premiers ateliers ouvrent à 6 ans.':"Les lignes avec un + ouvrent un atelier. Chaque atelier a son propre compteur de trois séances par mois.")+
  g.labels.map((n,j)=>{
  const id=i*10+j;
  const label='<span>'+n+bar(skill(id),'mind')+'</span><b>'+skill(id)+'</b>';
@@ -178,7 +178,7 @@ function skillCard(i){
  if(!canTrain(i)||L.closed)return;
  const a=exercise(i),blocked=reason(a);
  popup(traitName(i),sub('Niveau '+skill(i)+' / 100 · '+(dataD().training[i]||0)+' séances')+bar(skill(i),'mind')+
- sub('Une activité · '+(a.e.money?euro(-a.e.money):'Gratuit')+' · '+sign(a.e.power)+a.e.power+' énergie')+
+ sub(activityCount(a.title)+' ce mois-ci · '+(a.e.money?euro(-a.e.money):'Gratuit')+' · '+sign(a.e.power)+a.e.power+' énergie')+
  (blocked?sub(blocked):action('train-'+i,'Faire la séance','plus')),'star','domain-'+Math.floor(i/10))
 }
 function contactDetails(i){
@@ -187,7 +187,7 @@ function contactDetails(i){
  if(eligible(i))scores.push(['Attirance',f.attraction],['Jalousie',f.jealousy]);
  return '<div class="bondgrid">'+scores.map(([k,v])=>'<div>'+k+' <b>'+v+'</b>'+bar(v,k==='Rivalité'||k==='Jalousie'?'joy':'rep')+'</div>').join('')+'</div>'+
  menu('memory-'+i,'Ce que je sais','book',f.known.length+' traits découverts · '+f.memories.length+' souvenirs')+
- (eligible(i)&&L.partner===i&&adultOn()?menu('private-'+i,'En tête à tête','relation','Vie intime · 18+'): '')
+ (eligible(i)&&L.partner===i&&adultOn()?activityButton('private-'+i,dateTitle,'Vie intime · 18+',atLimit(dateTitle)?'À nouveau le mois prochain':'','relation'): '')
 }
 function memoryCard(i){
  const f=acquaintance(i);

@@ -23,14 +23,31 @@ function tests(){
  for(let j=0;j<216;j++){
   assert.equal(L.m,j);tap('enableadult');assert.equal(adultOn(),false);
   assert.equal(eligible(6),false);assert.equal(adultMenu(),'');
-  if(j===72){tap('train',11);assert.equal(L.used.length,1);tap('train',11);assert.equal(L.used.length,1)}
+  if(j===0){
+   for(const tab of ['learn','family','fun']){
+    for(let n=0;n<4;n++){tap(tab);tap('kidtask',0)}
+    tap(tab);assert.match(modal.innerHTML,/data-act="kidtask-0" disabled/);
+    assert.match(modal.innerHTML,/3\/3/);assert.match(modal.innerHTML,/0\/3/);
+   }
+   assert.equal(L.used.length,9);assert.equal(L.history.length,9);
+  }
+  if(j===1||j===73)assert.equal(L.used.length,0);
+  if(j===72){
+   for(let n=0;n<4;n++)tap('train',11);
+   tap('train',12);assert.equal(dataD().training[11],3);assert.equal(dataD().training[12],1);
+  }
   tap('month');if(j%12===11)tap('birthday',0);
  }
  assert.equal(age(),18);assert.ok(!adultOn());
  tap('enableadult');assert.ok(adultOn());
  tap('platform',0);tap('privatepost',1);
- const subs=dataD().studio.subs;
- assert.ok(subs>0);tap('privatepost',2);assert.equal(dataD().studio.subs,subs);
+ L.used=['Création privée'];resume(JSON.parse(JSON.stringify(L)));
+ assert.equal(countActivity(postTitles[1]),1);
+ tap('privatepost',1);tap('privatepost',1);
+ const first=dataD().studio.subs;
+ assert.ok(first>0);tap('privatepost',1);assert.equal(dataD().studio.subs,first);
+ tap('privatepost',2);const subs=dataD().studio.subs;assert.ok(subs>first);
+ assert.equal(L.used.length,4);
  const saved=JSON.parse(JSON.stringify(L));resume(saved);
  assert.equal(dataD().studio.subs,subs);
  monthly();assert.equal(dataD().studio.revenue,subs*8);
@@ -41,7 +58,8 @@ function tests(){
   const n=acquaintance(6).privateVisits;
   tap('answer',600+i*10);tap('answer',600+i*10);
   assert.equal(acquaintance(6).privateVisits,n+1);
-  monthly();resolveEvent(0)
+  if(i===2){tap('answer',630);assert.equal(acquaintance(6).privateVisits,3)}
+  if(i%3===2||i===privateStories.length-1){monthly();resolveEvent(0)}
  }
  assert.ok([4,8,9].every(i=>!eligible(i)));
  tap('disableadult');assert.ok(!adultOn());
@@ -52,6 +70,17 @@ function tests(){
  resume(old);draw();assert.equal(L.money,2389);assert.equal(L.history.length,1);assert.equal(skill(11),L.profileD.skills[11]);
  assert.match(app.innerHTML,/Journal conservé/);
  tap('contact',7);assert.match(modal.innerHTML,/Confiance/);tap('task',0);tap('memory',7);assert.equal(acquaintance(7).known.length,1);
+ for(const [menu,index] of [['hobby',2],['hobby',3],['network',0]]){
+  for(let n=0;n<4;n++){tap(menu);tap('task',index)}
+ }
+ assert.equal(L.used.length,10);assert.equal(L.money,2389-3*55);
+ resume(JSON.parse(JSON.stringify(L)));
+ tap('calendar');assert.match(modal.innerHTML,/MMA · 3\/3/);
+ assert.equal(reason(activities()[2]),'À nouveau le mois prochain');
+ L.power=0;L.money=0;doAction(activities()[1]);doAction(activities()[5]);
+ assert.equal(L.used.length,10);
+ doAction(activities()[0]);assert.equal(L.used.length,11);
+ monthly(true);assert.equal(L.used.length,0);assert.equal(reason(activities()[2]),'');
  let passes=0,declines=0;
  for(let n=0;n<45;n++){
   L=fresh("Alex","Lyon",21);L.id='stable'+n;L.fans=0;

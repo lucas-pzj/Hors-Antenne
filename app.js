@@ -53,7 +53,7 @@ function promptBox(){
  if(young())return kidPanel();
  if(t)return '<section class="notice current"><b class="rubric">TOURNAGE · '+roles[t.role][0]+'</b><h2>'+esc(formats[t.show].name)+'</h2>'+sub((t.stage==='reply'?'Après ta décision':'Épisode '+(t.log.length+1)+' sur '+script(t).length)+' · '+esc(regionText(formats[t.show])))+action('scene','Reprendre le tournage','career')+'</section>';
  if(L.inbox!=null)return '<section class="notice"><b class="rubric">ÉVÉNEMENT</b><h2>'+esc(currentEvent()[0])+'</h2>'+sub(esc(currentEvent()[1]))+action("event","Faire mon choix","event")+'</section>';
- if(L.m&&!(L.birthYear&&age()===18&&L.m===216&&!L.seasons.length)||L.seasons.length)return '<section class="notice smallNotice"><div><h2>'+(L.seasons.length?'À toi de jouer':'Castings ouverts')+'</h2><p>'+L.used.length+' / 3 activités ce mois-ci</p></div>'+action("roles","Choisir un casting","career")+'</section>';
+ if(L.m&&!(L.birthYear&&age()===18&&L.m===216&&!L.seasons.length)||L.seasons.length)return '<section class="notice smallNotice"><div><h2>'+(L.seasons.length?'À toi de jouer':'Castings ouverts')+'</h2><p>'+monthlyLimit+' fois par activité ce mois-ci</p></div>'+action("roles","Choisir un casting","career")+'</section>';
  return journalLink('roles','Découvrir les castings')
 }
 function journal(){
@@ -115,10 +115,25 @@ function report(s){
 }
 
 let choices=[],draft,editing=false;
+const activityHint='Chaque activité a son compteur. Tu peux la faire jusqu’à '+monthlyLimit+' fois par mois.';
+function activityButton(key,title,detail,blocked='',icon=''){
+ const badge='<span class="activityCount" aria-label="'+countActivity(title)+' sur '+monthlyLimit+' ce mois-ci">'+activityCount(title)+'</span>';
+ return button(key,(icon?I(icon,23):'')+'<span><b>'+esc(title)+'</b>'+(blocked||detail?'<small>'+esc(blocked||detail)+'</small>':'')+'</span>'+badge,'option activity',blocked?'disabled':'')
+}
+function taskRows(tasks,key){
+ return tasks.map((o,i)=>{
+  const detail=Object.entries(o.e).filter(([k,v])=>v<0&&k==='power'||v&&k==='money')
+    .map(([k,v])=>k==='power'?v+' énergie':sign(v)+euro(v)).join(' · ');
+  return activityButton(key+'-'+i,o.title,detail,reason(o))
+ }).join('')
+}
+function activitySummary(){
+ const titles=[...new Set(L.used)].filter(t=>adultOn()||!privateActivities.includes(t));
+ return sub(activityHint)+titles.map(t=>sub(esc(t)+' · '+activityCount(t))).join('')
+}
 function menuActions(title,icon,intro,tasks,back=''){
  choices=tasks;
- popup(title,intro+sub((3-L.used.length)+" activité"+(L.used.length===2?"":"s")+" restante"+(L.used.length===2?"":"s")+" ce mois-ci")+
- tasks.map((o,i)=>menu('task-'+i,esc(o.title),null,reason(o)||Object.entries(o.e).filter(([k,v])=>v<0&&['money','power'].includes(k)||v>0&&k==='money').map(([k,v])=>k==='power'?v+' énergie':sign(v)+euro(v)).join(" · "),reason(o)?'disabled':'')).join('')+(L.used.length===3?action("month",L.turn?'Reprendre le tournage':L.inbox!==null?'Faire mon choix':'Mois suivant','calendar'):''),icon,back)
+ popup(title,intro+sub(activityHint)+taskRows(tasks,'task'),icon,back)
 }
 function ties(){
  const rows=people.map(([n,d],i)=>!L.known&&i<6?'':button("contact-"+i,avatar(i)+'<span><b>'+n+(L.partner===i?' ♥':'')+'</b><small>'+esc(d.split(' · ')[0])+' · '+npcAge(i)+' ans</small>'+bar(L.contacts[i],L.contacts[i]<40?'joy':'rep')+'</span><b>'+L.contacts[i]+'</b>',"option")).reverse().join('');
@@ -159,7 +174,7 @@ function importOld(i){
  keep();closeDraw();if(L.turn)scenePopup()
 }
 function guide(){
- popup("Comment jouer ?",'<h3>De la naissance à 18 ans</h3><p>Deux activités par mois. Le bouton + 1 mois fait passer le temps. Tu peux aussi aller au prochain anniversaire en faisant le choix de fin d’année. Touche Ma fiche pour accéder aux 120 caractéristiques. Les ateliers commencent à 6 ans. Tes amitiés, ton argent et tes souvenirs te suivent.</p><h3>À partir de 18 ans</h3><p>Chaque mois, tu peux faire trois activités, puis avancer avec le bouton central. Les événements demandent une réponse. Tu peux les rouvrir dans ton journal.</p><h3>Télé-réalité</h3><p>Choisis ton rôle et ton émission dans Carrière. Après le dossier, passe l’entretien, présente une vidéo et négocie le contrat. Deux épisodes de tournage font passer un mois. Une fin de saison entame le mois suivant. Les gains sont versés au bilan.</p><p>Ton charisme favorise le public. Ton bonheur, ton énergie et ta réputation modifient la deuxième jauge de départ. La confiance de tes proches évolue avec tes choix. Un couple s’éloigne si tu ne lui consacres pas de temps.</p><h3>Ma vie</h3><p>Touche le crayon pour changer de profil. Tu peux vivre de ton job ou signer des placements de produit dès 1 000 abonnés et 30 de réputation. Les montants, contrats et personnages sont fictifs.</p>'+button("font",big?"Texte standard":"Agrandir le texte","secondary")+catalogueCredits(),'help')
+ popup("Comment jouer ?",'<h3>De la naissance à 18 ans</h3><p>Chaque activité a son propre compteur. Tu peux par exemple faire trois siestes et explorer les sons trois fois dans le même mois. Le bouton + 1 mois fait passer le temps. Tu peux aussi aller au prochain anniversaire en faisant le choix de fin d’année. Touche Ma fiche pour accéder aux 120 caractéristiques. Les ateliers commencent à 6 ans. Tes amitiés, ton argent et tes souvenirs te suivent.</p><h3>À partir de 18 ans</h3><p>Tu peux toujours faire chaque activité trois fois par mois, si tu as assez d’énergie et d’argent. Les compteurs repartent à zéro au changement de mois. Touche la date pour voir le détail. Les événements demandent une réponse. Tu peux les rouvrir dans ton journal.</p><h3>Télé-réalité</h3><p>Choisis ton rôle et ton émission dans Carrière. Après le dossier, passe l’entretien, présente une vidéo et négocie le contrat. Deux épisodes de tournage font passer un mois. Une fin de saison entame le mois suivant. Les gains sont versés au bilan.</p><p>Ton charisme favorise le public. Ton bonheur, ton énergie et ta réputation modifient la deuxième jauge de départ. La confiance de tes proches évolue avec tes choix. Un couple s’éloigne si tu ne lui consacres pas de temps.</p><h3>Ma vie</h3><p>Touche le crayon pour changer de profil. Tu peux vivre de ton job ou signer des placements de produit dès 1 000 abonnés et 30 de réputation. Les montants, contrats et personnages sont fictifs.</p>'+button("font",big?"Texte standard":"Agrandir le texte","secondary")+catalogueCredits(),'help')
 }
 function move(){
  if(L.closed)return editLife(false);
@@ -196,7 +211,7 @@ function clickAction(a,i,b){
  case 'new':return editLife(false);
  case 'face':draft=i;document.querySelectorAll('.faces button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i));return;
  case 'archive':{const entries=L.birthYear?[{m:0,txt:'Je viens de naître à '+L.city+'. Mes parents m’appellent '+L.name+'.',changes:[]},...L.history]:L.history;return popup("Mon journal",entries.length?entries.slice().reverse().map(v=>'<section class="log"><b>'+dateAt(v.m)+'</b><p>'+esc(shownLog(v))+'</p>'+diff(shownChanges(v))+'</section>').join(''):sub("Tes décisions seront consignées ici."),"journal")}
- case 'calendar':return popup(dateAt(L.m),sub(age()+" ans · "+(L.m%12)+" mois")+'<p>Ce mois-ci, il te reste '+(3-L.used.length)+' activités. Ton anniversaire tombe en janvier.</p>'+L.used.map(x=>sub(esc(x))).join('')+action('month',L.turn?'Reprendre le tournage':L.inbox!==null?'Faire mon choix':'Mois suivant','calendar'),'calendar');
+ case 'calendar':return popup(dateAt(L.m),sub(age()+" ans · "+(L.m%12)+" mois")+activitySummary()+sub('Ton anniversaire tombe en janvier.')+action('month',L.turn?'Reprendre le tournage':L.inbox!==null?'Faire mon choix':'Mois suivant','calendar'),'calendar');
  case 'season':return report(L.seasons[i]);
  case 'career':return career();
  case 'retire':return popup('Prendre ma retraite ?',sub('Tu garderas ton journal, tes résultats et tes autres vies. Cette carrière sera terminée, y compris tout tournage en cours.')+action('retired','Terminer cette vie','flag')+button('close','Annuler','secondary'),'flag');
